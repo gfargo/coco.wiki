@@ -10,7 +10,7 @@ The `.coco.config` is a central piece in customizing and controlling the behavio
 4. **Git Profile (`.gitconfig`)**: Settings defined under a `[coco]` section in your `.gitconfig`. These are used unless overridden by higher-priority configurations.
 5. **XDG Configuration Directory**: If `XDG_CONFIG_HOME` is set, `coco` will look for a `coco/config` file in this directory.
 
-## Installing & Updating with the `coco init` Command
+## Config Management 
 
 The `coco init` command simplifies the process of generating and updating your config file. When you run `coco init`, you'll be guided through an interactive setup process where you can customize your installation. This command can:
 
@@ -18,9 +18,9 @@ The `coco init` command simplifies the process of generating and updating your c
 - Update an existing config with new settings.
 - Help you manage configurations across different scopes (global or project-specific).
 
-### Config Examples
+## Config Examples
 
-## `.coco.config.json`
+### `.coco.config.json`
 
 Here's an example of what a `.coco.config.json` file might look like:
 
