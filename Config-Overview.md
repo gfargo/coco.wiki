@@ -20,7 +20,7 @@ The `coco init` command simplifies the process of generating and updating your c
 
 ## Config Examples
 
-### `.coco.config.json`
+#### `.coco.config.json`
 
 Here's an example of what a `.coco.config.json` file might look like:
 
@@ -34,7 +34,7 @@ Here's an example of what a `.coco.config.json` file might look like:
 }
 ```
 
-### `.gitconfig`
+#### `.gitconfig`
 
 You can also set `coco` configurations in your `.gitconfig` file:
 
