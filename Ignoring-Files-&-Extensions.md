@@ -35,7 +35,7 @@ Similarly, `coco` allows you to ignore files based on their extensions. This is 
 
 With this configuration, any file with extensions `.map`, `.lock`, or `.your-extension` will be ignored when `coco` analyzes changes for commit message generation.
 
-### Default Values
+## Defaults
 
 `coco` comes with some default values for both `ignoredFiles` and `ignoredExtensions`:
 
