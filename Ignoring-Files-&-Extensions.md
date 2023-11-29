@@ -1,6 +1,6 @@
 In some scenarios, you may want to exclude certain files or file extensions from being considered by `coco` when generating commit messages. This can be particularly useful for files that frequently change but don't significantly contribute to the context or content of a commit, such as package lock files or generated files.
 
-### Ignored Files
+## Ignored Files
 
 You can specify individual files to be ignored by `coco` in the `ignoredFiles` array. These should be the paths of the files you want to exclude.
 
@@ -17,7 +17,7 @@ You can specify individual files to be ignored by `coco` in the `ignoredFiles` a
 
 This setting will ensure that changes in `package-lock.json` and `your-specific-file.txt` are not considered when generating commit messages.
 
-### Ignored Extensions
+## Ignored Extensions
 
 Similarly, `coco` allows you to ignore files based on their extensions. This is done using the `ignoredExtensions` array, where you can list the extensions to be excluded.
 
