@@ -6,7 +6,7 @@ In some scenarios, you may want to exclude certain files or file extensions from
 
 You can specify individual files to be ignored by `coco` in the `ignoredFiles` array. These should be the paths of the files you want to exclude.
 
-#### Example Configuration:
+**Example Configuration:**
 
 ```json
 {
@@ -23,7 +23,7 @@ This setting will ensure that changes in `package-lock.json` and `your-specific-
 
 Similarly, `coco` allows you to ignore files based on their extensions. This is done using the `ignoredExtensions` array, where you can list the extensions to be excluded.
 
-#### Example Configuration:
+**Example Configuration:**
 
 ```json
 {
