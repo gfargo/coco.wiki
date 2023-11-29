@@ -1,5 +1,3 @@
-## **Ignoring Specific Files and Extensions with `coco`**
-
 In some scenarios, you may want to exclude certain files or file extensions from being considered by `coco` when generating commit messages. This can be particularly useful for files that frequently change but don't significantly contribute to the context or content of a commit, such as package lock files or generated files.
 
 ### Ignored Files
