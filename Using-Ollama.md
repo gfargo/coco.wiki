@@ -11,16 +11,20 @@ The default service configuration objects connected to the shorthand aliases of 
 
 ```
 {
-  "$schema": "https://git-co.co/schema.json",
-  "service": "ollama",
-  "verbose": true,
-  "ignoredFiles": [
-    "package-lock.json"
-  ], 
-  "ignoredExtensions": [
-    "map",
-    "lock"
-  ]
+  "defaultBranch": "main",
+  "mode": "interactive",
+  "service": {
+    "provider": "ollama",
+    "model": "qwen2.5-coder:latest",
+    "endpoint": "http://localhost:11434",
+    "maxConcurrent": 1,
+    "tokenLimit": 2024,
+    "temperature": 0.4,
+    "maxParsingAttempts": 3,
+    "authentication": {
+      "type": "None"
+    }
+  }
 }
 ```
 
