@@ -1,7 +1,6 @@
 ## Simple Setup
 
-The easiest way to use Ollama out of the box with coco is to add or update the `service` option in the coco config to be `ollama`.
-
+The easiest way to use Ollama out of the box with Coco is to use the `coco init` command and select "ollama" from the available options. The wizard will then display all of your installed models.
 
 
 ## Full Customization
