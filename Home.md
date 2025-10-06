@@ -139,12 +139,6 @@ coco changelog --since-last-tag
 - **[Release Notes](https://github.com/gfargo/coco/releases)** - Latest features and bug fixes
 - **[Roadmap](https://github.com/gfargo/coco/projects)** - Upcoming features and improvements
 
-### Integrations
-- **VS Code Extension** - Direct integration with your editor
-- **GitHub Actions** - Automated commit validation and generation
-- **Commitizen Compatibility** - Works alongside existing commit tools
-- **Husky Integration** - Git hooks for automated workflows
-
 ## 🎉 Get Started Today
 
 Ready to transform your git workflow? Choose your path:
