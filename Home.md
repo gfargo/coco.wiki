@@ -58,28 +58,6 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - API and connectivity issues
 - Performance troubleshooting
 
-## 📚 Feature Guides
-
-### Conventional Commits
-- **Automatic Detection**: Enables when commitlint config is found
-- **Smart Formatting**: Generates proper conventional commit format
-- **Breaking Changes**: Supports `feat!:` and `feat(scope)!:` syntax
-- **Validation**: Integrates with commitlint for team consistency
-- **pnpm Compatibility**: Automatic fallback for ES module issues
-
-### AI-Powered Features
-- **Context-Aware**: Analyzes staged changes for relevant commit messages
-- **Multi-Provider**: OpenAI, Anthropic Claude, and local Ollama models
-- **Robust Parsing**: Advanced JSON parsing with automatic error recovery
-- **Interactive Mode**: Review and edit messages before committing
-- **Batch Processing**: Handle multiple files and complex changesets
-
-### Developer Experience
-- **Package Manager Friendly**: Works with npm, yarn, and pnpm
-- **IDE Integration**: Compatible with VS Code, JetBrains, and terminal workflows
-- **Git Hooks**: Pre-commit and commit-msg hook integration
-- **CI/CD Ready**: GitHub Actions, GitLab CI, and Jenkins examples
-
 ## 🎯 Use Cases
 
 ### Individual Developers
@@ -166,31 +144,6 @@ coco changelog --since-last-tag
 - **GitHub Actions** - Automated commit validation and generation
 - **Commitizen Compatibility** - Works alongside existing commit tools
 - **Husky Integration** - Git hooks for automated workflows
-
-## 🆕 What's New
-
-### Recent Improvements
-- **🔧 Enhanced JSON Parsing**: Automatic repair of malformed AI responses
-- **📦 pnpm Compatibility**: Seamless operation with all package managers
-- **🏠 Ollama Integration**: Complete local AI support with privacy focus
-- **🤖 Advanced Conventional Commits**: Breaking changes, scopes, and validation
-- **⚡ Performance Optimization**: Faster processing and better error handling
-
-### Coming Soon
-- **Custom Prompt Templates**: Create and share project-specific prompts
-- **Multi-Language Support**: Commit messages in different languages
-- **Advanced Analytics**: Team usage insights and optimization recommendations
-- **IDE Extensions**: Native integration with popular development environments
-
-## 💡 Tips for Success
-
-1. **Start Simple**: Use default settings first, customize as you learn
-2. **Use Interactive Mode**: Always review AI-generated messages with `coco -i`
-3. **Enable Conventional Commits**: Better project history and automation
-4. **Configure File Ignoring**: Focus on meaningful changes by ignoring build artifacts
-5. **Share Team Config**: Use `.coco.config.json` for consistent team standards
-6. **Monitor API Costs**: Track usage and optimize with token limits or local models
-7. **Integrate with Workflows**: Add git hooks and CI/CD for automated quality
 
 ## 🎉 Get Started Today
 
