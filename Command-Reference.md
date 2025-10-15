@@ -111,9 +111,14 @@ coco changelog -r abc1234:def5678
 # Compare against target branch
 coco changelog -b main, --branch main
 
+# Compare against a tag
+coco changelog -t 3.0.0, --tag 3.0.0
+
 # All commits since last tag
-coco changelog -t, --since-last-tag
+coco changelog --since-last-tag
 ```
+
+> `--branch`, `--tag`, and `--since-last-tag` cannot be combined in the same run.
 
 ### Content Options
 
