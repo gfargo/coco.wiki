@@ -49,6 +49,30 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Performance optimization techniques
 - Integration with development tools
 
+**[🧩 Commit Split](https://github.com/gfargo/coco/wiki/Commit-Split)**
+- Plan smaller related commits from broad staged changes
+- Apply file-level and hunk-level split commit groups
+- Understand safety checks and fail-closed behavior
+
+**[🧠 Dynamic Model Routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing)**
+- Use `service.model: "dynamic"` with provider-specific model profiles
+- Route summarize, commit, changelog, review, recap, repair, and large-diff tasks
+- Customize model choices per task
+
+**[📊 AI Call Audit](https://github.com/gfargo/coco/wiki/AI-Call-Audit)**
+- Inventory remote AI call paths
+- Understand task metadata, budget handling, and telemetry fields
+- Track model strategy follow-ups
+
+**[🛡️ Command Reliability Audit](https://github.com/gfargo/coco/wiki/Command-Reliability-Audit)**
+- Review command coverage, CI gates, prompt budgets, and v1 reliability gaps
+- Track recommendations for future command work
+
+**[📝 Documentation Workflow](https://github.com/gfargo/coco/wiki/Documentation-Workflow)**
+- Maintain the wiki locally from `.wiki/`
+- Keep the wiki as the canonical documentation source
+- Use repository docs only as temporary planning or migration material
+
 ## 🆘 Help & Support
 
 **[🔍 Troubleshooting Guide](https://github.com/gfargo/coco/wiki/Troubleshooting)**
