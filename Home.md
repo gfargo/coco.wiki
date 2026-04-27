@@ -73,6 +73,23 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Keep the wiki as the canonical documentation source
 - Use repository docs only as temporary planning or migration material
 
+## 🗺️ Product Roadmap
+
+**[🧯 AI-Assisted Merge Conflict Resolution](https://github.com/gfargo/coco/wiki/AI-Assisted-Merge-Conflict-Resolution)**
+- Detect conflict state and explain current/incoming intent
+- Propose reviewable resolutions without blind writes
+- Build toward a conflict-focused interactive UI
+
+**[🧹 AI Commit Range Recomposition](https://github.com/gfargo/coco/wiki/AI-Commit-Range-Recomposition)**
+- Analyze messy local commit ranges
+- Propose cleaner reviewable commit sequences
+- Keep safe, non-mutating plan mode as the first milestone
+
+**[🧱 Worktree And Parallel Agent Workspaces](https://github.com/gfargo/coco/wiki/Worktree-And-Parallel-Agent-Workspaces)**
+- Show and manage local worktrees from Coco
+- Support agent-friendly workspace status output
+- Prepare for parallel branch, issue, and PR workflows
+
 ## 🆘 Help & Support
 
 **[🔍 Troubleshooting Guide](https://github.com/gfargo/coco/wiki/Troubleshooting)**
