@@ -1,6 +1,8 @@
 # Interactive Log TUI
 
-`coco log -i` opens a full-screen terminal UI for browsing repository history and nearby Git workflows. It keeps normal `coco log` stdout and JSON output stable for scripts, while giving humans a calmer GitKraken/lazygit-style view for day-to-day inspection.
+`coco log -i` remains supported and now opens the broader [`coco ui`](https://github.com/gfargo/coco/wiki/Coco-UI) workstation in history mode.
+
+Use this page when you specifically care about the history/log experience. For status, dedicated diff viewing, staging, hunk actions, commit compose, AI drafts, and GitKraken migration notes, see the full [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI) guide.
 
 ## Start The TUI
 
@@ -8,28 +10,31 @@
 # Open the interactive log
 coco log -i
 
+# Equivalent primary entrypoint
+coco ui --view history
+
 # Override the default interactive history window
-coco log -i --limit 500
+coco ui --view history --limit 500
 
 # Browse all local and remote refs
-coco log -i --all --view full
+coco ui --view history --all
 
 # Filter the loaded history before opening
-coco log -i --author "Grace Hopper" --path src
+coco ui --view history --path src
 ```
 
-If the command is not running in a TTY, Coco falls back to the plain interactive renderer so automation and smoke tests do not hang.
+If the command is not running in a TTY, Coco falls back safely so automation and smoke tests do not hang.
 
 By default, stdout/JSON `coco log` loads 30 commits, while `coco log -i` starts with 300 commits so the TUI has a useful browsing window. When you scroll near the end of the loaded commit buffer, the TUI loads the next older 300-commit batch automatically. Use `--limit` to cap the loaded history explicitly.
 
 ## Layout
 
-The TUI uses a persistent multi-panel layout:
+The history view uses the same persistent multi-panel layout as `coco ui`:
 
 - **Header**: repository, branch, dirty state, PR/provider summary, and active search text.
 - **Sidebar**: tabs for status, branches, tags, stashes, and worktrees.
 - **Commits**: searchable commit graph/list with compact and full graph modes.
-- **Detail**: selected commit metadata, changed files, file stats, and selected-file hunk preview.
+- **Right dock**: selected commit metadata, changed files, file stats, and selected-file hunk preview.
 - **Footer**: 3-5 context-sensitive key hints.
 
 The UI intentionally avoids showing every workflow at once. Advanced actions live behind the command palette, help panel, or confirmation prompts.
@@ -52,6 +57,8 @@ The UI intentionally avoids showing every workflow at once. Advanced actions liv
 | `g` | Toggle compact/full graph display |
 | `r` | Refresh repository context |
 | `:` | Toggle command palette |
+
+Status and diff view keys are documented in [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI).
 
 ## Search
 

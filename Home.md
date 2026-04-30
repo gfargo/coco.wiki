@@ -49,11 +49,16 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Performance optimization techniques
 - Integration with development tools
 
-**[🖥️ Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI)**
-- Browse commit history in a full-screen terminal UI
+**[🖥️ Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI)**
+- Use `coco ui` as a GitKraken-style terminal Git workstation
+- Browse history, inspect status, open dedicated diffs, and stage files/hunks
+- Compose commits manually or request explicit AI drafts after confirmation
+- Keep `coco log -i` as a supported alias into history mode
+
+**[📜 Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI)**
+- History-focused guide for `coco log -i` and `coco ui --view history`
 - Search with fuzzy-ranked filtering and common lazygit/fzf keybindings
 - Inspect selected commit metadata, changed files, stats, and hunk previews
-- Configure themes and monochrome/ASCII-friendly rendering
 
 **[🧩 Commit Split](https://github.com/gfargo/coco/wiki/Commit-Split)**
 - Plan smaller related commits from broad staged changes
@@ -144,7 +149,10 @@ coco --append-ticket
 # Generate changelog
 coco changelog
 
-# Browse history interactively
+# Open the Git workstation
+coco ui
+
+# Browse history interactively through the legacy entrypoint
 coco log -i
 
 # Summarize recent work

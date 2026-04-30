@@ -182,6 +182,38 @@ coco review -i, --interactive
 coco review -b feature-branch, --branch feature-branch
 ```
 
+## `coco ui`
+
+Open the full-screen Git workstation TUI.
+
+```bash
+# Start in history mode
+coco ui
+
+# Start in status or diff mode
+coco ui --view status
+coco ui --view diff
+
+# Apply history filters before opening
+coco ui --all
+coco ui --branch feature/my-branch
+coco ui --path src --limit 500
+
+# Pick a theme preset
+coco ui --theme catppuccin
+```
+
+`coco ui` supports:
+
+- history browsing with compact/full graph modes,
+- worktree status, file selection, and dedicated diff viewing,
+- file-level and hunk-level stage/unstage,
+- confirmation-gated file/hunk revert,
+- commit compose with editable summary/body fields,
+- explicit AI commit draft generation after confirmation.
+
+See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstation guide.
+
 ## `coco log`
 
 Explore commit history with stdout, JSON, commit detail, and full-screen interactive TUI modes.
@@ -190,7 +222,7 @@ Explore commit history with stdout, JSON, commit detail, and full-screen interac
 # Compact first-parent history
 coco log
 
-# Interactive terminal UI
+# Interactive terminal UI, equivalent to coco ui --view history
 coco log -i, --interactive
 
 # Full graph across all local and remote refs
@@ -242,7 +274,7 @@ coco log --path src --path README.md
 
 ### Interactive TUI
 
-`coco log -i` opens a persistent multi-panel TUI with:
+`coco log -i` opens `coco ui --view history` with:
 
 - repository/sidebar tabs for status, branches, tags, stashes, and worktrees,
 - a searchable commit graph/list,
@@ -267,7 +299,7 @@ Common keys:
 | `r` | Refresh repository context |
 | `:` | Command palette |
 
-See [Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI) for the full TUI guide.
+See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstation guide and [Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI) for the history-specific guide.
 
 ## `coco init`
 
