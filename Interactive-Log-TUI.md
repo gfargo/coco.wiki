@@ -20,7 +20,7 @@ coco log -i --author "Grace Hopper" --path src
 
 If the command is not running in a TTY, Coco falls back to the plain interactive renderer so automation and smoke tests do not hang.
 
-By default, stdout/JSON `coco log` loads 30 commits, while `coco log -i` loads 300 commits so the TUI has a useful browsing window. Use `--limit` to override either default.
+By default, stdout/JSON `coco log` loads 30 commits, while `coco log -i` starts with 300 commits so the TUI has a useful browsing window. When you scroll near the end of the loaded commit buffer, the TUI loads the next older 300-commit batch automatically. Use `--limit` to cap the loaded history explicitly.
 
 ## Layout
 
@@ -58,6 +58,8 @@ The UI intentionally avoids showing every workflow at once. Advanced actions liv
 Search uses ranked fuzzy matching across commit hash, date, author, message, and refs. Exact and prefix matches rank higher, while fuzzy matches still make quick filters useful for abbreviated intent.
 
 The commit panel shows the visible match count as `filtered/total commits`.
+
+When more history is available, the commit panel shows `more below`. As you move near the end of the loaded list, it briefly shows `loading older commits` while fetching the next batch.
 
 ## Detail Preview
 
