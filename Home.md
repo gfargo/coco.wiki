@@ -49,6 +49,12 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Performance optimization techniques
 - Integration with development tools
 
+**[🖥️ Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI)**
+- Browse commit history in a full-screen terminal UI
+- Search with fuzzy-ranked filtering and common lazygit/fzf keybindings
+- Inspect selected commit metadata, changed files, stats, and hunk previews
+- Configure themes and monochrome/ASCII-friendly rendering
+
 **[🧩 Commit Split](https://github.com/gfargo/coco/wiki/Commit-Split)**
 - Plan smaller related commits from broad staged changes
 - Apply file-level and hunk-level split commit groups
@@ -137,6 +143,9 @@ coco --append-ticket
 
 # Generate changelog
 coco changelog
+
+# Browse history interactively
+coco log -i
 
 # Summarize recent work
 coco recap --yesterday

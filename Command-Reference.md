@@ -182,6 +182,91 @@ coco review -i, --interactive
 coco review -b feature-branch, --branch feature-branch
 ```
 
+## `coco log`
+
+Explore commit history with stdout, JSON, commit detail, and full-screen interactive TUI modes.
+
+```bash
+# Compact first-parent history
+coco log
+
+# Interactive terminal UI
+coco log -i, --interactive
+
+# Full graph across all local and remote refs
+coco log --all --view full
+
+# Machine-readable output
+coco log --format json
+
+# Single commit metadata and changed files
+coco log --commit HEAD
+```
+
+### History Selection Options
+
+```bash
+# Limit loaded commits
+coco log --limit 100
+
+# Choose compact, graph, or full view
+coco log --view compact
+coco log --view graph
+coco log --view full
+
+# Include all refs
+coco log --all
+
+# Show a specific branch/ref
+coco log --branch feature/my-branch
+
+# Include or exclude merge commits
+coco log --merges
+coco log --no-merges
+```
+
+### Filter Options
+
+```bash
+# Filter by author
+coco log --author "Grace Hopper"
+
+# Filter by date range
+coco log --since "2026-04-01" --until "2026-04-30"
+
+# Filter by changed path
+coco log --path src --path README.md
+```
+
+### Interactive TUI
+
+`coco log -i` opens a persistent multi-panel TUI with:
+
+- repository/sidebar tabs for status, branches, tags, stashes, and worktrees,
+- a searchable commit graph/list,
+- selected commit metadata,
+- changed files, numstat totals, and selected-file hunk previews,
+- command palette, help panel, and confirmation prompts for advanced workflows.
+
+Common keys:
+
+| Key | Action |
+|-----|--------|
+| `q`, `Ctrl+C` | Quit |
+| `/` | Search/filter commits |
+| `?` | Help |
+| `j` / `k`, arrows | Move in focused panel |
+| `gg` / `G` | Jump to first/last visible commit |
+| `n` / `N` | Next/previous visible search result |
+| `Tab` / `Shift+Tab` | Move focus |
+| `[` / `]` | Cycle sidebar tabs |
+| `1`-`5` | Jump to sidebar tabs |
+| `g` | Toggle compact/full graph |
+| `r` | Refresh repository context |
+| `:` | Command palette |
+
+See [Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI) for the full TUI guide.
+
 ## `coco init`
 
 Interactive setup wizard for configuring coco.
@@ -242,6 +327,9 @@ coco --conventional --append-ticket -i
 ```bash
 # Generate changelog for release
 coco changelog --since-last-tag
+
+# Review recent release history interactively
+coco log -i --since "2026-04-01"
 
 # Create release commit
 git add .

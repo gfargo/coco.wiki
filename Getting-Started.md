@@ -99,7 +99,7 @@ The wizard will guide you through:
 4. Copy the key (starts with `sk-ant-`)
 
 **Ollama (Local):**
-- See our [Ollama Setup Guide](USING_OLLAMA.md) for complete instructions
+- See our [Ollama Setup Guide](https://github.com/gfargo/coco/wiki/Using-Ollama) for complete instructions
 
 ## Your First Commit
 
@@ -225,6 +225,9 @@ coco recap --yesterday
 # Code review
 coco review
 
+# Browse commit history interactively
+coco log -i
+
 # Help and options
 coco --help
 coco commit --help
@@ -332,7 +335,7 @@ coco --no-conventional
 ### Explore Advanced Features
 
 1. **Read the [Configuration Guide](CONFIG_OVERVIEW.md)** for detailed customization
-2. **Set up [Ollama](USING_OLLAMA.md)** for local, private AI
+2. **Set up [Ollama](https://github.com/gfargo/coco/wiki/Using-Ollama)** for local, private AI
 3. **Configure [file ignoring](IGNORING_FILES_EXTENSIONS.md)** for better focus
 4. **Explore conventional commits** for better project history
 
@@ -355,7 +358,7 @@ coco --no-conventional
 ### Documentation
 
 - **[Configuration Guide](CONFIG_OVERVIEW.md)** - Complete configuration reference
-- **[Ollama Setup](USING_OLLAMA.md)** - Local AI setup guide
+- **[Ollama Setup](https://github.com/gfargo/coco/wiki/Using-Ollama)** - Local AI setup guide
 - **[File Ignoring](IGNORING_FILES_EXTENSIONS.md)** - Customize file processing
 
 ### Community

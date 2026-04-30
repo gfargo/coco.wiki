@@ -44,6 +44,37 @@ The `.coco.config` is a central piece in customizing and controlling the behavio
 | `prompt` | `string` | - | Custom prompt text for generating results |
 | `summarizePrompt` | `string` | - | Custom prompt for summarizing large files |
 
+### Interactive Log TUI
+
+The `logTui` object configures the full-screen `coco log -i` experience.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `logTui.theme.preset` | `"default"` \| `"monochrome"` \| `"catppuccin"` \| `"gruvbox"` | `"default"` | Theme preset for the interactive log TUI |
+| `logTui.theme.borderStyle` | `"round"` \| `"single"` \| `"classic"` | `"round"` | Panel border style, with `classic` used for ASCII-friendly terminals |
+| `logTui.theme.ascii` | `boolean` | auto-detected | Force ASCII-compatible borders |
+| `logTui.theme.colors` | `object` | preset values | Semantic color token overrides |
+
+Example:
+
+```json
+{
+  "logTui": {
+    "theme": {
+      "preset": "catppuccin",
+      "borderStyle": "round",
+      "colors": {
+        "accent": "#89b4fa",
+        "focusBorder": "#89dceb",
+        "selection": "#45475a"
+      }
+    }
+  }
+}
+```
+
+`NO_COLOR=1` overrides color settings and keeps the TUI readable in monochrome. Terminals such as `TERM=dumb` use the ASCII-safe rendering path.
+
 ### Service Configuration
 
 The `service` object configures the AI provider and model settings:
@@ -169,6 +200,12 @@ Here's an example of a comprehensive `.coco.config.json` file:
   "includeBranchName": true,
   "openInEditor": false,
   "defaultBranch": "main",
+  "logTui": {
+    "theme": {
+      "preset": "catppuccin",
+      "borderStyle": "round"
+    }
+  },
   "ignoredFiles": [
     "package-lock.json",
     "yarn.lock",

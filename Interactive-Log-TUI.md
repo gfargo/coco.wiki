@@ -1,0 +1,123 @@
+# Interactive Log TUI
+
+`coco log -i` opens a full-screen terminal UI for browsing repository history and nearby Git workflows. It keeps normal `coco log` stdout and JSON output stable for scripts, while giving humans a calmer GitKraken/lazygit-style view for day-to-day inspection.
+
+## Start The TUI
+
+```bash
+# Open the interactive log
+coco log -i
+
+# Load more history
+coco log -i --limit 100
+
+# Browse all local and remote refs
+coco log -i --all --view full
+
+# Filter the loaded history before opening
+coco log -i --author "Grace Hopper" --path src
+```
+
+If the command is not running in a TTY, Coco falls back to the plain interactive renderer so automation and smoke tests do not hang.
+
+## Layout
+
+The TUI uses a persistent multi-panel layout:
+
+- **Header**: repository, branch, dirty state, PR/provider summary, and active search text.
+- **Sidebar**: tabs for status, branches, tags, stashes, and worktrees.
+- **Commits**: searchable commit graph/list with compact and full graph modes.
+- **Detail**: selected commit metadata, changed files, file stats, and selected-file hunk preview.
+- **Footer**: 3-5 context-sensitive key hints.
+
+The UI intentionally avoids showing every workflow at once. Advanced actions live behind the command palette, help panel, or confirmation prompts.
+
+## Keybindings
+
+| Key | Action |
+|-----|--------|
+| `q`, `Ctrl+C` | Quit |
+| `?` | Toggle help |
+| `/` | Search/filter commits |
+| `Esc` | Close search, help, palette, or confirmation |
+| `j` / `k`, arrow keys | Move in the focused panel |
+| `PageUp` / `PageDown` | Page commits, or page the detail diff preview when detail is focused |
+| `gg` / `G` | Jump to first or last visible commit |
+| `n` / `N` | Next or previous visible search result |
+| `Tab` / `Shift+Tab` | Move focus between panels |
+| `[` / `]` | Previous or next sidebar tab |
+| `1`-`5` | Jump to sidebar tabs: status, branches, tags, stashes, worktrees |
+| `g` | Toggle compact/full graph display |
+| `r` | Refresh repository context |
+| `:` | Toggle command palette |
+
+## Search
+
+Search uses ranked fuzzy matching across commit hash, date, author, message, and refs. Exact and prefix matches rank higher, while fuzzy matches still make quick filters useful for abbreviated intent.
+
+The commit panel shows the visible match count as `filtered/total commits`.
+
+## Detail Preview
+
+Selecting a commit loads details lazily for that commit only. The detail panel includes:
+
+- full hash, author, date, refs, and message body,
+- changed file list,
+- commit-level numstat summary,
+- per-file additions/deletions or binary marker,
+- selected-file hunk preview.
+
+When the detail panel is focused, `j`/`k` move through changed files and `PageUp`/`PageDown` scroll the preview window.
+
+## Theme Configuration
+
+`coco log -i` supports semantic theme presets through `.coco.config.json`:
+
+```json
+{
+  "logTui": {
+    "theme": {
+      "preset": "catppuccin",
+      "borderStyle": "round"
+    }
+  }
+}
+```
+
+Supported presets:
+
+- `default`
+- `monochrome`
+- `catppuccin`
+- `gruvbox`
+
+You can override individual semantic color tokens:
+
+```json
+{
+  "logTui": {
+    "theme": {
+      "preset": "gruvbox",
+      "colors": {
+        "accent": "#83a598",
+        "focusBorder": "#8ec07c",
+        "selection": "#504945"
+      }
+    }
+  }
+}
+```
+
+`NO_COLOR=1` is respected and forces a readable monochrome theme. Dumb or legacy terminals use the ASCII-compatible border path.
+
+## Automation-Safe Output
+
+Use the non-interactive modes for scripts:
+
+```bash
+coco log --format table
+coco log --format json
+coco log --commit HEAD --format json
+```
+
+`coco log -i` is meant for human inspection. Plain stdout and JSON output should remain stable for automation, release tooling, and tests.
