@@ -225,6 +225,8 @@ coco log --merges
 coco log --no-merges
 ```
 
+Plain stdout and JSON modes default to 30 commits. Interactive mode defaults to 300 commits so `coco log -i` has a broader browsing window. Passing `--limit` overrides either default.
+
 ### Filter Options
 
 ```bash

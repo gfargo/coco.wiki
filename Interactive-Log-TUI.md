@@ -8,8 +8,8 @@
 # Open the interactive log
 coco log -i
 
-# Load more history
-coco log -i --limit 100
+# Override the default interactive history window
+coco log -i --limit 500
 
 # Browse all local and remote refs
 coco log -i --all --view full
@@ -19,6 +19,8 @@ coco log -i --author "Grace Hopper" --path src
 ```
 
 If the command is not running in a TTY, Coco falls back to the plain interactive renderer so automation and smoke tests do not hang.
+
+By default, stdout/JSON `coco log` loads 30 commits, while `coco log -i` loads 300 commits so the TUI has a useful browsing window. Use `--limit` to override either default.
 
 ## Layout
 
