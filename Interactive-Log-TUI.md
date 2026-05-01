@@ -41,43 +41,29 @@ The UI intentionally avoids showing every workflow at once. Advanced actions liv
 
 ## Navigation
 
-Even though `coco log -i` opens the history view, the full `coco ui` navigation model is available — you can jump to status, diff, compose, branches, tags, or stash without re-running the command. Press `g` to start a chord:
+Even though `coco log -i` opens in the history view, the full `coco ui` navigation model is available without re-running the command — `g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z` jump to history/status/diff/compose/branches/tags/stash; `<` or `Esc` pops back.
 
-- `g h` — history (clears the navigation stack)
-- `g s` — status
-- `g d` — diff
-- `g c` — compose
-- `g b` — branches
-- `g t` — tags
-- `g z` — stash
-- `g g` — jump to first commit
+For the complete navigation reference (chord rules, contextual transitions, palette, search, help, breadcrumb, themes, accessibility), see [TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation).
 
-`<` or `Esc` pops the navigation stack to return to where you came from. See [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI) for the complete view catalog and per-view actions.
+> **v0.34.0 migration:** `g` is now a chord prefix. The graph toggle moved to `\`.
 
-> **Note:** As of v0.34.0, `g` is a chord prefix — pressing it alone no longer toggles the graph. The graph toggle moved to `\`.
-
-## Keybindings
+## Keys for the history surface
 
 | Key | Action |
 |-----|--------|
-| `q`, `Ctrl+C` | Quit |
-| `?` | Toggle help overlay (grouped Global / This view) |
-| `/` | Search/filter commits (and other views once you've navigated to them) |
-| `<`, `Esc` | Pop the navigation stack. Esc also closes search, help, palette, and confirmation modes. |
 | `j` / `k`, arrow keys | Move in the focused panel |
 | `PageUp` / `PageDown` | Page commits, or page the detail diff preview when detail is focused |
-| `g` | Chord prefix — see Navigation above |
 | `gg` | Jump to first visible commit |
 | `G` | Jump to last visible commit |
 | `n` / `N` | Next or previous visible search result |
 | `Tab` / `Shift+Tab` | Move focus between panels |
 | `[` / `]` | Previous or next sidebar tab |
 | `1`-`5` | Jump to sidebar tabs: status, branches, tags, stashes, worktrees |
-| `\` | Toggle compact/full graph display *(was `g` before v0.34.0)* |
+| `\` | Toggle compact/full graph display |
 | `r` | Refresh repository context |
-| `:` | Open the interactive command palette — fuzzy filter, recently-used at the top, runs any keybinding or workflow action |
+| `Enter` (on a commit) | Push the diff view for the selected commit |
 
-Status and diff view keys are documented in [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI).
+Status, diff, and compose surface keys are documented in [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI).
 
 ## Search
 

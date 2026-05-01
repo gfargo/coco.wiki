@@ -62,22 +62,18 @@ History mode starts in compact graph mode. Press `\` to toggle to full graph mod
 
 ## Navigation
 
-Every view is reachable from every other view. Press `g` to start a navigation chord, then a second key for the destination:
+`coco ui` shares a chord-driven navigation model with `coco log -i`. Press `g` and then a second key to jump anywhere; `<` or `Esc` pops the navigation stack to where you came from.
 
-- `g h` — history (also clears the navigation stack)
-- `g s` — status
-- `g d` — diff
-- `g c` — compose
-- `g b` — branches
-- `g t` — tags
-- `g z` — stash
-- `g g` — jump to first commit (within the active list)
+```text
+g h  history    g c  compose    g b  branches    g t  tags    g z  stash
+g s  status     g d  diff                                     <    back
+```
 
-To go back to the previous view, press `<` or `Esc`. The navigation stack remembers the path you took, so going back from `history → diff` returns to history, while going back from `status → diff` returns to status.
+Selection state per view is preserved across navigation, and a `›`-separated breadcrumb in the header shows your current path.
 
-> **Note:** As of v0.34.0, `g` alone is a chord prefix — it no longer toggles the graph immediately. The graph toggle moved to `\`. Use `?` to see the full key list at any time, or `:` to launch the command palette.
+For the full navigation reference — chord rules, contextual transitions (`Enter` on a commit, `e`/`c` from status), the interactive command palette (`:`), the `/` global search across views, the help overlay, theming, and accessibility — see [TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation).
 
-Selection state per view (selected commit, selected branch, selected stash, etc.) is preserved when navigating away and back.
+> **v0.34.0 migration:** `g` alone is now a chord prefix — it no longer toggles the graph. The graph toggle moved to `\`.
 
 ## Worktree And Diff Workflow
 
@@ -116,33 +112,9 @@ Manual commits require staged changes and a non-empty summary. Hook failures are
 
 AI drafts are opt-in. Pressing `I` shows a confirmation panel with an estimated token impact before Coco calls a provider. Confirmed AI drafts populate editable summary/body fields; they do not commit automatically.
 
-## Keybindings
+## Surface keybindings
 
-### Global
-
-| Key | Action |
-|-----|--------|
-| `q`, `Ctrl+C` | Quit |
-| `?` | Toggle help overlay (grouped into Global / This view) |
-| `:` | Open the command palette — interactive launcher with fuzzy filter and recently-used at the top |
-| `/` | Search/filter the active view (history, branches, tags, stash) |
-| `<`, `Esc` | Pop the navigation stack (back). Esc also closes filter, help, and palette modes. |
-| `r` | Refresh repository context |
-| `\` | Toggle compact/full history graph |
-| `Tab` / `Shift+Tab` | Move focus between panels |
-
-### Navigation chords
-
-| Chord | Action |
-|-------|--------|
-| `g h` | Jump to history (clears the stack) |
-| `g s` | Push status |
-| `g d` | Push diff |
-| `g c` | Push compose |
-| `g b` | Push branches |
-| `g t` | Push tags |
-| `g z` | Push stash |
-| `g g` | Jump to first visible commit |
+For the navigation model (chords, back, palette, search, help, breadcrumb, themes), see [TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation). The keys below are specific to the surfaces `coco ui` exposes — they're available alongside the global navigation set.
 
 ### Within a view
 

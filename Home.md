@@ -51,9 +51,15 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 
 **[🖥️ Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI)**
 - Use `coco ui` as a GitKraken-style terminal Git workstation
-- Browse history, inspect status, open dedicated diffs, and stage files/hunks
-- Compose commits manually or request explicit AI drafts after confirmation
+- Seven top-level views (history, status, diff, compose, branches, tags, stash) with chord-driven navigation
+- Stage files/hunks, compose commits, request explicit AI drafts after confirmation
 - Keep `coco log -i` as a supported alias into history mode
+
+**[🧭 TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation)**
+- Source of truth for the chord set (`g h/s/d/c/b/t/z`), the navigation stack, and back (`<` / `Esc`)
+- Interactive command palette (`:`) with fuzzy filter and recently-used at the top
+- `/` global search across history, branches, tags, and stash; help overlay grouped by scope
+- Theming presets, `NO_COLOR` support, accessibility expectations
 
 **[📜 Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI)**
 - History-focused guide for `coco log -i` and `coco ui --view history`
