@@ -31,32 +31,51 @@ By default, stdout/JSON `coco log` loads 30 commits, while `coco log -i` starts 
 
 The history view uses the same persistent multi-panel layout as `coco ui`:
 
-- **Header**: repository, branch, dirty state, PR/provider summary, and active search text.
+- **Header**: repository, branch, dirty state, PR/provider summary, active search text, and a `›`-separated breadcrumb showing where you are in the navigation stack (e.g. `history › diff`).
 - **Sidebar**: tabs for status, branches, tags, stashes, and worktrees.
 - **Commits**: searchable commit graph/list with compact and full graph modes.
 - **Right dock**: selected commit metadata, changed files, file stats, and selected-file hunk preview.
-- **Footer**: 3-5 context-sensitive key hints.
+- **Footer**: two slots — view-specific contextual hints on the left, and persistent global affordances anchored to the right (`g jump · < back · ? help · : cmds · q quit`).
 
 The UI intentionally avoids showing every workflow at once. Advanced actions live behind the command palette, help panel, or confirmation prompts.
+
+## Navigation
+
+Even though `coco log -i` opens the history view, the full `coco ui` navigation model is available — you can jump to status, diff, compose, branches, tags, or stash without re-running the command. Press `g` to start a chord:
+
+- `g h` — history (clears the navigation stack)
+- `g s` — status
+- `g d` — diff
+- `g c` — compose
+- `g b` — branches
+- `g t` — tags
+- `g z` — stash
+- `g g` — jump to first commit
+
+`<` or `Esc` pops the navigation stack to return to where you came from. See [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI) for the complete view catalog and per-view actions.
+
+> **Note:** As of v0.34.0, `g` is a chord prefix — pressing it alone no longer toggles the graph. The graph toggle moved to `\`.
 
 ## Keybindings
 
 | Key | Action |
 |-----|--------|
 | `q`, `Ctrl+C` | Quit |
-| `?` | Toggle help |
-| `/` | Search/filter commits |
-| `Esc` | Close search, help, palette, or confirmation |
+| `?` | Toggle help overlay (grouped Global / This view) |
+| `/` | Search/filter commits (and other views once you've navigated to them) |
+| `<`, `Esc` | Pop the navigation stack. Esc also closes search, help, palette, and confirmation modes. |
 | `j` / `k`, arrow keys | Move in the focused panel |
 | `PageUp` / `PageDown` | Page commits, or page the detail diff preview when detail is focused |
-| `gg` / `G` | Jump to first or last visible commit |
+| `g` | Chord prefix — see Navigation above |
+| `gg` | Jump to first visible commit |
+| `G` | Jump to last visible commit |
 | `n` / `N` | Next or previous visible search result |
 | `Tab` / `Shift+Tab` | Move focus between panels |
 | `[` / `]` | Previous or next sidebar tab |
 | `1`-`5` | Jump to sidebar tabs: status, branches, tags, stashes, worktrees |
-| `g` | Toggle compact/full graph display |
+| `\` | Toggle compact/full graph display *(was `g` before v0.34.0)* |
 | `r` | Refresh repository context |
-| `:` | Toggle command palette |
+| `:` | Open the interactive command palette — fuzzy filter, recently-used at the top, runs any keybinding or workflow action |
 
 Status and diff view keys are documented in [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI).
 

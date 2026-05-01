@@ -34,23 +34,50 @@ If `coco ui` is not running in a TTY, Coco falls back to non-interactive output 
 
 The UI uses a persistent Git workstation layout:
 
-- **Header**: command, repository, branch, dirty state, provider/PR state, and search text.
-- **Sidebar**: status, branches, tags, stashes, and worktrees.
-- **Main panel**: history graph, worktree file list, or dedicated diff view.
-- **Right dock**: contextual inspector in history mode, commit compose box in status/diff modes.
-- **Footer**: 3-5 context-sensitive key hints.
+- **Header**: command, repository, branch, dirty state, provider/PR state, search text, and a `›`-separated breadcrumb showing where you are in the navigation stack (e.g. `history › diff`).
+- **Sidebar**: status, branches, tags, stashes, and worktrees tabs.
+- **Main panel**: the active view — history graph, status, diff, compose, branches, tags, or stash.
+- **Right dock**: contextual inspector that adapts to the active view.
+- **Footer**: two slots — view-specific contextual hints on the left, and persistent global affordances anchored to the right (`g jump · < back · ? help · : cmds · q quit`).
 
-The goal is calm density. Common actions stay visible; advanced or destructive actions move behind help, command palette, or confirmation prompts.
+The goal is calm density. Common actions stay visible; advanced or destructive actions move behind help, the command palette, or confirmation prompts.
 
 ## Views
 
-| View | Command | Purpose |
-|------|---------|---------|
-| History | `coco ui --view history` | Browse commits, refs, changed files, and commit metadata. |
-| Status | `coco ui --view status` | Select changed files, stage/unstage, revert with confirmation, and compose commits. |
-| Diff | `coco ui --view diff` | Inspect the selected worktree file diff with hunk navigation and hunk staging. |
+`coco ui` has seven top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
 
-History mode starts in compact graph mode. Press `g` for full graph mode when you want higher topology fidelity, graph continuation rows, wider branch lanes, and distinct ref labels.
+| View | Chord | Start flag | Purpose |
+|------|-------|------------|---------|
+| History | `g h` | `--view history` | Browse commits, refs, changed files, and commit metadata. |
+| Status | `g s` | `--view status` | Select changed files, stage/unstage, revert with confirmation. |
+| Diff | `g d` | `--view diff` | Inspect the selected commit or worktree file diff with hunk navigation and staging. |
+| Compose | `g c` | — | Full-screen commit draft editor with summary/body cursors, AI draft, and hook feedback. |
+| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. |
+| Tags | `g t` | — | List tags. |
+| Stash | `g z` | — | List stashes; apply/drop via workflow keys. (`gs` is reserved for status, so stash uses `gz`.) |
+
+The `--view` flag accepts `history`, `status`, or `diff` for the historical command-line surface. The other views are reached interactively via chords (`g c` / `g b` / `g t` / `g z`) or by pressing `Enter` on a contextual selection.
+
+History mode starts in compact graph mode. Press `\` to toggle to full graph mode when you want higher topology fidelity, graph continuation rows, wider branch lanes, and distinct ref labels.
+
+## Navigation
+
+Every view is reachable from every other view. Press `g` to start a navigation chord, then a second key for the destination:
+
+- `g h` — history (also clears the navigation stack)
+- `g s` — status
+- `g d` — diff
+- `g c` — compose
+- `g b` — branches
+- `g t` — tags
+- `g z` — stash
+- `g g` — jump to first commit (within the active list)
+
+To go back to the previous view, press `<` or `Esc`. The navigation stack remembers the path you took, so going back from `history → diff` returns to history, while going back from `status → diff` returns to status.
+
+> **Note:** As of v0.34.0, `g` alone is a chord prefix — it no longer toggles the graph immediately. The graph toggle moved to `\`. Use `?` to see the full key list at any time, or `:` to launch the command palette.
+
+Selection state per view (selected commit, selected branch, selected stash, etc.) is preserved when navigating away and back.
 
 ## Worktree And Diff Workflow
 
@@ -67,7 +94,7 @@ In diff view:
 - `PageUp` / `PageDown` scroll the diff.
 - `Space` stages or unstages the selected hunk.
 - `z` asks to revert the selected hunk. Press `y` to confirm or `n`/`Esc` to cancel.
-- `Esc` returns to the file list.
+- `Esc` or `<` pops the navigation stack — you'll return to whichever view pushed diff (status or history).
 
 Real diffs stay in the main panel so long diffs do not overflow the right dock. The right dock stays focused on metadata and commit actions.
 
@@ -91,28 +118,61 @@ AI drafts are opt-in. Pressing `I` shows a confirmation panel with an estimated 
 
 ## Keybindings
 
+### Global
+
 | Key | Action |
 |-----|--------|
 | `q`, `Ctrl+C` | Quit |
-| `?` | Help |
-| `:` | Command palette |
-| `/` | Search/filter history |
-| `Esc` | Cancel, close modal, or return from diff to status |
-| `j` / `k`, arrows | Move selection |
-| `PageUp` / `PageDown` | Scroll history/detail/diff where relevant |
-| `gg` / `G` | Jump to first or last visible commit |
-| `n` / `N` | Next or previous visible search result |
-| `Tab` / `Shift+Tab` | Move focus, or switch commit fields while editing |
-| `[` / `]` | Previous or next sidebar tab |
-| `1`-`5` | Jump to sidebar tabs |
-| `g` | Toggle compact/full history graph |
+| `?` | Toggle help overlay (grouped into Global / This view) |
+| `:` | Open the command palette — interactive launcher with fuzzy filter and recently-used at the top |
+| `/` | Search/filter the active view (history, branches, tags, stash) |
+| `<`, `Esc` | Pop the navigation stack (back). Esc also closes filter, help, and palette modes. |
 | `r` | Refresh repository context |
-| `Enter` | Open selected file diff from status view |
-| `Space` | Stage/unstage selected file or hunk |
-| `z` | Revert selected file or hunk after confirmation |
-| `e` | Edit commit compose fields |
-| `c` | Commit staged changes |
+| `\` | Toggle compact/full history graph |
+| `Tab` / `Shift+Tab` | Move focus between panels |
+
+### Navigation chords
+
+| Chord | Action |
+|-------|--------|
+| `g h` | Jump to history (clears the stack) |
+| `g s` | Push status |
+| `g d` | Push diff |
+| `g c` | Push compose |
+| `g b` | Push branches |
+| `g t` | Push tags |
+| `g z` | Push stash |
+| `g g` | Jump to first visible commit |
+
+### Within a view
+
+| Key | Action |
+|-----|--------|
+| `j` / `k`, arrows | Move selection in the active list |
+| `PageUp` / `PageDown` | Scroll history / detail / diff |
+| `G` | Jump to last visible commit |
+| `n` / `N` | Next or previous visible search result |
+| `[` / `]` | Previous or next sidebar tab |
+| `1`–`5` | Jump to sidebar tab |
+| `Enter` | Open the diff for the selected commit (history) or file (status) |
+| `Space` | Stage/unstage the selected file or hunk (status/diff) |
+| `z` | Revert the selected file or hunk after confirmation |
+
+### Compose
+
+| Key | Action |
+|-----|--------|
+| `e` | Edit commit compose fields (also pushes compose if you're elsewhere) |
+| `c` | Commit staged changes (also pushes compose first so the result lands in view) |
+| `Tab` | Switch summary/body fields while editing |
+| `Enter` (in editor) | Move from summary to body, or finish body editing |
+| `Ctrl+U` (in editor) | Clear the active field |
+| `Esc` (in editor) | Leave edit mode |
 | `I` | Confirm and generate an AI commit draft |
+
+### Workflow actions
+
+`D` (delete branch), `T` (delete tag), `X` (drop stash), `W` (remove worktree), `A` (abort operation), `M` (AI conflict help), and `C` (create PR) launch workflow actions, gated behind confirmation prompts where destructive. All workflow actions are also reachable from the command palette (`:`).
 
 ## GitKraken Migration Notes
 

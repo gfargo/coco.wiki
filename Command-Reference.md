@@ -205,14 +205,14 @@ coco ui --theme catppuccin
 
 `coco ui` supports:
 
-- history browsing with compact/full graph modes,
-- worktree status, file selection, and dedicated diff viewing,
-- file-level and hunk-level stage/unstage,
-- confirmation-gated file/hunk revert,
-- commit compose with editable summary/body fields,
-- explicit AI commit draft generation after confirmation.
+- seven top-level views — history, status, diff, compose, branches, tags, stash — reachable from any other view via `g`-prefixed chords (`g h`/`g s`/`g d`/`g c`/`g b`/`g t`/`g z`),
+- a navigation stack with `<` / `Esc` to pop back, plus a `›`-separated breadcrumb in the header,
+- file-level and hunk-level stage/unstage with confirmation-gated revert,
+- commit compose as a top-level view with editable summary/body, hook feedback, and explicit AI commit draft generation,
+- an interactive command palette (`:`) with fuzzy filter and recently-used at the top, runnable from any view,
+- `/` global search across history, branches, tags, and stash.
 
-See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstation guide.
+See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstation guide and per-view actions.
 
 ## `coco log`
 
@@ -287,17 +287,19 @@ Common keys:
 | Key | Action |
 |-----|--------|
 | `q`, `Ctrl+C` | Quit |
-| `/` | Search/filter commits |
-| `?` | Help |
+| `/` | Search/filter the active view |
+| `?` | Help (grouped Global / This view) |
+| `<`, `Esc` | Pop the navigation stack (back) |
 | `j` / `k`, arrows | Move in focused panel |
+| `g h`/`g s`/`g d`/`g c`/`g b`/`g t`/`g z` | Jump to history/status/diff/compose/branches/tags/stash |
 | `gg` / `G` | Jump to first/last visible commit |
 | `n` / `N` | Next/previous visible search result |
 | `Tab` / `Shift+Tab` | Move focus |
 | `[` / `]` | Cycle sidebar tabs |
 | `1`-`5` | Jump to sidebar tabs |
-| `g` | Toggle compact/full graph |
+| `\` | Toggle compact/full graph *(was `g` before v0.34.0)* |
 | `r` | Refresh repository context |
-| `:` | Command palette |
+| `:` | Open the interactive command palette |
 
 See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstation guide and [Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI) for the history-specific guide.
 
