@@ -1,3 +1,5 @@
+# Command Reference
+
 Complete reference for all `coco` commands with detailed options and examples.
 
 ## `coco commit`
@@ -64,6 +66,9 @@ coco --no-diff
 
 # Open commit message in editor before proceeding
 coco --open-in-editor
+
+# Skip pre-commit and commit-msg hooks (passes --no-verify to git commit)
+coco -n, --no-verify
 ```
 
 ### Examples
@@ -85,6 +90,64 @@ coco --conventional --additional "Resolves login issues" --append-ticket
 #         Resolves login issues
 #         
 #         Part of **PROJ-123**
+```
+
+## `coco commit split`
+
+Split staged changes into multiple coherent commits. This is useful when you have a broad
+set of staged changes that logically belong in separate commits.
+
+```bash
+# Generate a split plan (non-mutating — reads staged changes and proposes groups)
+coco commit split --plan
+
+# Apply a generated plan (creates one commit per group)
+coco commit split --apply
+
+# Shorthand: --split is equivalent to --plan
+coco commit --split
+```
+
+### How It Works
+
+`--plan` reads your staged changes, condenses the diffs, builds a hunk inventory for
+modified files, and asks the configured model to group files (or individual hunks) into
+proposed commits. It prints the plan but does not change git state.
+
+`--apply` starts from a generated plan and creates one commit per group:
+
+- **Whole-file groups** stage the listed files. If a planned file also has unstaged or
+  untracked changes, apply aborts for that group to avoid mixing unrelated work.
+- **Hunk groups** apply selected staged hunks directly to the index with
+  `git apply --cached`, allowing separate commits from different parts of the same file.
+
+### Safety Rules
+
+- Every staged file must appear exactly once in the plan.
+- A file is assigned either as a whole file or by all of its hunk IDs, never both.
+- If a file is split by hunks, every generated hunk must be assigned exactly once.
+- Hunk-level apply is fail-closed: if a patch cannot be applied cleanly after earlier
+  split commits have changed the file, the command stops and leaves remaining changes
+  for manual review.
+
+### Configuration
+
+`coco commit split` requires a configured AI provider. Pass `-i` (or set `"mode": "interactive"`
+in your config) so the plan is displayed for review:
+
+```bash
+coco commit split --plan -i
+```
+
+### Examples
+
+```bash
+# Stage everything and generate a split plan
+git add .
+coco commit split --plan -i
+
+# Review the plan, then apply it
+coco commit split --apply -i
 ```
 
 ## `coco changelog`
@@ -317,6 +380,31 @@ coco init --scope project
 # Configure globally for current user
 coco init --scope global
 ```
+
+## `coco doctor`
+
+Check your configuration for common issues and suggest fixes.
+
+```bash
+# Run diagnostics
+coco doctor
+
+# Auto-fix what can be fixed
+coco doctor --fix
+```
+
+`coco doctor` inspects your merged configuration (project file, git config, env vars, defaults)
+and reports:
+
+- **Errors**: missing provider, missing API key, invalid JSON in config file
+- **Warnings**: outdated model names with newer replacements, Ollama misconfiguration, low token limits, placeholder API keys
+- **Info**: mode set to stdout (interactive features need `-i`), dynamic routing status, missing `$schema` field
+
+With `--fix`, it writes auto-fixable changes (model upgrades, Ollama auth cleanup, token limit
+bumps, `$schema` addition) directly to `.coco.config.json`.
+
+This is useful when upgrading coco versions — run `coco doctor` after updating to see if your
+config needs attention.
 
 ## Global Options
 

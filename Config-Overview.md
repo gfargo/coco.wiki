@@ -1,16 +1,25 @@
 # Configuration Overview
 
-The `.coco.config` is a central piece in customizing and controlling the behavior of `coco`. It allows you to set project-level settings and is flexible enough to be defined in various locations, each with a specific order of priority.
+Coco's configuration controls AI provider settings, output behavior, file filtering, and more. It can be defined in multiple locations, each with a specific priority.
 
 ## Configuration Priority
 
-`coco` determines its configuration based on a hierarchical priority system. If a configuration is specified in more than one place, the one with the highest priority will be used. The order of priority, from highest to lowest, is as follows:
+`coco` merges configuration from multiple sources. Higher-priority sources override lower ones:
 
-1. **Command Line Flags**: These are the highest priority and override all other settings. Useful for quick, one-off changes or testing.
-2. **Environment Variables**: Set configuration options as environment variables for broader scope.
-3. **Project Config (`.coco.config.json`)**: This JSON file in your project root defines project-specific configurations. Ideal for settings that are specific to a single project.
-4. **Git Profile (`.gitconfig`)**: Settings defined under a `[coco]` section in your `.gitconfig`. These are used unless overridden by higher-priority configurations.
-5. **XDG Configuration Directory**: If `XDG_CONFIG_HOME` is set, `coco` will look for a `coco/config` file in this directory.
+1. **Command Line Flags** — highest priority, useful for one-off changes
+2. **Environment Variables** — `COCO_*` prefixed variables (see below)
+3. **Project Config** — `.coco.json` or `.coco.config.json` in your project root
+4. **Git Profile** — `[coco]` section in `~/.gitconfig`
+5. **XDG Config** — `$XDG_CONFIG_HOME/coco/config.json` (defaults to `~/.config/coco/config.json`)
+6. **Built-in Defaults** — sensible defaults for all settings
+
+Run `coco doctor` to see which sources are active and where your config is loaded from.
+
+### Project Config Filename
+
+Coco looks for `.coco.json` first, then falls back to `.coco.config.json` for backward
+compatibility. New projects should use `.coco.json` — it's shorter and follows the dotfile
+convention. Both filenames work identically.
 
 ## Configuration Options
 
@@ -43,6 +52,25 @@ The `.coco.config` is a central piece in customizing and controlling the behavio
 |--------|------|---------|-------------|
 | `prompt` | `string` | - | Custom prompt text for generating results |
 | `summarizePrompt` | `string` | - | Custom prompt for summarizing large files |
+
+### Auto-Fix
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `autoFixTool` | `string` | - | AI CLI tool for auto-fixing review issues (e.g. `"codex"`, `"claude"`, `"gemini"`). When unset, auto-fix is disabled. |
+| `autoFixToolOptions` | `Record<string, string>` | - | Extra flags passed to the auto-fix CLI tool. Keys are flag names without leading dashes. |
+
+Example:
+
+```json
+{
+  "autoFixTool": "codex",
+  "autoFixToolOptions": {
+    "model": "o4-mini",
+    "approval-mode": "auto-edit"
+  }
+}
+```
 
 ### Interactive Log TUI
 
@@ -79,7 +107,63 @@ Example:
 
 The `service` object configures the AI provider and model settings:
 
-#### Provider Options
+#### Service Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `service.provider` | `"openai"` \| `"anthropic"` \| `"ollama"` | - | AI provider to use |
+| `service.model` | `string` \| `"dynamic"` | - | Model name, or `"dynamic"` for task-based routing |
+| `service.tokenLimit` | `number` | `2048` | Maximum tokens per request |
+| `service.temperature` | `number` | `0.4` | Randomness (0.0–1.0). Lower is more deterministic. |
+| `service.maxConcurrent` | `number` | `6` | Maximum concurrent requests |
+| `service.minTokensForSummary` | `number` | `400` | Minimum token count for a file group to be eligible for summarization |
+| `service.maxFileTokens` | `number` | 25% of `tokenLimit` | Maximum tokens for a single file diff before pre-summarization |
+| `service.maxParsingAttempts` | `number` | `3` | Maximum schema parsing retry attempts (increase for Ollama) |
+| `service.baseURL` | `string` | provider default | Custom base URL for OpenAI-compatible APIs (e.g. OpenRouter, Azure) |
+| `service.endpoint` | `string` | `http://localhost:11434` | Ollama server URL (Ollama only) |
+| `service.authentication` | `object` | - | Authentication config (see below) |
+| `service.requestOptions.timeout` | `number` | - | Request timeout in milliseconds |
+| `service.requestOptions.maxRetries` | `number` | - | Maximum request retries |
+| `service.fields` | `object` | - | Provider-specific extra options forwarded to the LangChain client |
+
+#### Dynamic Model Routing
+
+When `service.model` is set to `"dynamic"`, Coco selects a task-appropriate model automatically.
+See [Dynamic Model Routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing) for the full guide.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `service.dynamicModelPreference` | `"cost"` \| `"balanced"` \| `"quality"` | `"balanced"` | Default routing preference |
+| `service.dynamicModels` | `object` | provider defaults | Per-task model overrides |
+
+Supported task keys: `summarize`, `commit`, `changelog`, `review`, `recap`, `repair`, `largeDiff`.
+
+```json
+{
+  "service": {
+    "provider": "openai",
+    "model": "dynamic",
+    "dynamicModelPreference": "balanced",
+    "dynamicModels": {
+      "summarize": "gpt-4.1-nano",
+      "commit": "gpt-4.1-mini",
+      "review": "gpt-4.1"
+    }
+  }
+}
+```
+
+#### Authentication
+
+Three authentication types are supported:
+
+| Type | Use case | Required fields |
+|------|----------|-----------------|
+| `APIKey` | OpenAI, Anthropic, OpenRouter | `credentials.apiKey` |
+| `OAuth` | OAuth-based providers | `credentials.clientId`, `credentials.clientSecret`, `credentials.token` |
+| `None` | Ollama (local) | none |
+
+#### Provider Examples
 
 **OpenAI Configuration:**
 ```json
@@ -105,6 +189,23 @@ The `service` object configures the AI provider and model settings:
       "topP": 1.0,
       "frequencyPenalty": 0.0,
       "presencePenalty": 0.0
+    }
+  }
+}
+```
+
+**OpenAI via OpenRouter:**
+```json
+{
+  "service": {
+    "provider": "openai",
+    "model": "anthropic/claude-3.5-sonnet",
+    "baseURL": "https://openrouter.ai/api/v1",
+    "authentication": {
+      "type": "APIKey",
+      "credentials": {
+        "apiKey": "sk-or-v1-..."
+      }
     }
   }
 }
@@ -136,7 +237,7 @@ The `service` object configures the AI provider and model settings:
 {
   "service": {
     "provider": "ollama",
-    "model": "llama3.1:8b",
+    "model": "qwen2.5-coder:7b",
     "endpoint": "http://localhost:11434",
     "tokenLimit": 2048,
     "temperature": 0.4,
@@ -156,11 +257,14 @@ The `service` object configures the AI provider and model settings:
 **OpenAI Models:**
 - `gpt-4o` (recommended)
 - `gpt-4o-mini`
+- `gpt-4.1`, `gpt-4.1-mini`, `gpt-4.1-nano`
 - `gpt-4-turbo`
 - `gpt-4`
 - `gpt-3.5-turbo`
 
 **Anthropic Models:**
+- `claude-sonnet-4-0`
+- `claude-3-7-sonnet-latest`
 - `claude-3-5-sonnet-latest` (recommended)
 - `claude-3-5-haiku-latest`
 - `claude-3-opus-20240229`
@@ -168,12 +272,12 @@ The `service` object configures the AI provider and model settings:
 - `claude-3-haiku-20240307`
 
 **Ollama Models:**
-- `llama3.1:8b` (recommended)
-- `llama3.1:70b`
-- `codellama:13b`
-- `deepseek-r1:8b`
-- `qwen2.5-coder:7b`
-- And many more (see full list in configuration)
+- `qwen2.5-coder:7b` (recommended for code)
+- `llama3.1:8b` (recommended general purpose)
+- `deepseek-r1:8b`, `deepseek-r1:32b`
+- `codellama:7b`, `codellama:13b`, `codellama:34b`
+- `llama3.2:1b`, `llama3.2:3b`
+- And many more (see `src/lib/langchain/types.ts` for the full list)
 
 ## Config Management
 
@@ -189,7 +293,7 @@ The `coco init` command simplifies the process of generating and updating your c
 
 ### Complete Project Configuration
 
-Here's an example of a comprehensive `.coco.config.json` file:
+Here's an example of a comprehensive `.coco.json` file:
 
 ```json
 {
@@ -268,7 +372,8 @@ You can also set `coco` configurations in your `.gitconfig` file:
 
 ### Environment Variables
 
-Set configuration options as environment variables using `UPPER_SNAKE_CASE`:
+Set configuration options as environment variables. Coco reads `COCO_*` prefixed variables
+and maps them to config fields:
 
 ```bash
 # Core settings
@@ -280,14 +385,23 @@ export COCO_DEFAULT_BRANCH=main
 # Service configuration
 export COCO_SERVICE_PROVIDER=openai
 export COCO_SERVICE_MODEL=gpt-4o
-export COCO_SERVICE_API_KEY=sk-...
+export COCO_SERVICE_API_KEY=sk-...          # or use OPENAI_API_KEY
 export COCO_SERVICE_TOKEN_LIMIT=4096
 export COCO_SERVICE_TEMPERATURE=0.3
+export COCO_SERVICE_BASE_URL=https://openrouter.ai/api/v1  # OpenAI-compatible endpoints
+export COCO_SERVICE_ENDPOINT=http://localhost:11434          # Ollama only
 
-# File processing
+# Dynamic model routing
+export COCO_SERVICE_DYNAMIC_MODEL_PREFERENCE=balanced
+export COCO_SERVICE_DYNAMIC_MODELS='{"summarize":"gpt-4.1-nano","commit":"gpt-4.1-mini"}'
+
+# File processing (comma-separated)
 export COCO_IGNORED_FILES="*.lock,dist/*,node_modules/*"
 export COCO_IGNORED_EXTENSIONS=".map,.min.js,.min.css"
 ```
+
+Provider-specific API key environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) are
+also recognized and used as fallbacks when the config does not include an explicit key.
 
 ## Variable Naming Conventions
 
@@ -301,8 +415,25 @@ When using different configuration methods, follow these naming conventions:
 | `service.provider` | `COCO_SERVICE_PROVIDER` | `coco.serviceProvider` | N/A |
 | `service.model` | `COCO_SERVICE_MODEL` | `coco.serviceModel` | N/A |
 | `service.apiKey` | `COCO_SERVICE_API_KEY` | `coco.serviceApiKey` | N/A |
+| `service.baseURL` | `COCO_SERVICE_BASE_URL` | `coco.serviceBaseURL` | N/A |
+| `service.endpoint` | `COCO_SERVICE_ENDPOINT` | `coco.serviceEndpoint` | N/A |
+| `service.tokenLimit` | `COCO_SERVICE_TOKEN_LIMIT` | `coco.serviceTokenLimit` | N/A |
+| `service.dynamicModelPreference` | `COCO_SERVICE_DYNAMIC_MODEL_PREFERENCE` | N/A | N/A |
+| `service.dynamicModels` | `COCO_SERVICE_DYNAMIC_MODELS` (JSON) | N/A | N/A |
 
 ## Troubleshooting Configuration
+
+### Quick Check
+
+Run `coco doctor` to scan your configuration for common issues:
+
+```bash
+# Diagnose config problems
+coco doctor
+
+# Auto-fix what can be fixed (model upgrades, missing fields, etc.)
+coco doctor --fix
+```
 
 ### Common Issues
 
@@ -362,9 +493,10 @@ coco --verbose commit
 
 ## Best Practices
 
-1. **Use Project-Specific Configs**: Keep `.coco.config.json` in your project root for team consistency
+1. **Use Project-Specific Configs**: Keep `.coco.json` in your project root for team consistency
 2. **Environment Variables for CI/CD**: Use environment variables in automated environments
 3. **Git Config for Personal Settings**: Use `.gitconfig` for personal preferences across projects
 4. **Secure API Keys**: Never commit API keys to version control; use environment variables or git config
 5. **Start Simple**: Begin with basic configuration and add complexity as needed
-6. **Regular Updates**: Keep your configuration updated with new features and model improvements
+6. **Run `coco doctor`**: After upgrading coco or changing config, run `coco doctor` to catch issues
+7. **Regular Updates**: Keep your configuration updated with new features and model improvements
