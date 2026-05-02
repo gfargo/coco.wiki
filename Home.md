@@ -76,36 +76,22 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Route summarize, commit, changelog, review, recap, repair, and large-diff tasks
 - Customize model choices per task
 
-**[📊 AI Call Audit](https://github.com/gfargo/coco/wiki/AI-Call-Audit)**
-- Inventory remote AI call paths
-- Understand task metadata, budget handling, and telemetry fields
-- Track model strategy follow-ups
-
-**[🛡️ Command Reliability Audit](https://github.com/gfargo/coco/wiki/Command-Reliability-Audit)**
-- Review command coverage, CI gates, prompt budgets, and v1 reliability gaps
-- Track recommendations for future command work
-
 **[📝 Documentation Workflow](https://github.com/gfargo/coco/wiki/Documentation-Workflow)**
 - Maintain the wiki locally from `.wiki/`
 - Keep the wiki as the canonical documentation source
 - Use repository docs only as temporary planning or migration material
 
-## 🗺️ Product Roadmap
+## 📚 Reference
 
-**[🧯 AI-Assisted Merge Conflict Resolution](https://github.com/gfargo/coco/wiki/AI-Assisted-Merge-Conflict-Resolution)**
-- Detect conflict state and explain current/incoming intent
-- Propose reviewable resolutions without blind writes
-- Build toward a conflict-focused interactive UI
+**[📋 Command Reference](https://github.com/gfargo/coco/wiki/Command-Reference)**
+- Complete reference for all commands and flags
+- Includes `commit`, `commit split`, `changelog`, `recap`, `review`, `log`, `ui`, and `init`
+- Common workflows and output mode examples
 
-**[🧹 AI Commit Range Recomposition](https://github.com/gfargo/coco/wiki/AI-Commit-Range-Recomposition)**
-- Analyze messy local commit ranges
-- Propose cleaner reviewable commit sequences
-- Keep safe, non-mutating plan mode as the first milestone
-
-**[🧱 Worktree And Parallel Agent Workspaces](https://github.com/gfargo/coco/wiki/Worktree-And-Parallel-Agent-Workspaces)**
-- Show and manage local worktrees from Coco
-- Support agent-friendly workspace status output
-- Prepare for parallel branch, issue, and PR workflows
+**[🌐 Using OpenRouter](https://github.com/gfargo/coco/wiki/Using-OpenRouter)**
+- Access multiple AI providers through a single API
+- Configuration examples for project, git, and environment setups
+- Model switching and cost tracking
 
 ## 🆘 Help & Support
 
