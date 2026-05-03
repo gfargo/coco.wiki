@@ -174,19 +174,37 @@ Reachable via `g p`. Each action routes through a confirmation gate or an input 
 
 ### Sidebar (focused)
 
-When the sidebar is focused (via `tab` or by opening it directly):
+When the sidebar is focused (via `tab` or by opening it directly), navigation runs on two axes plus an "escape upward" to the active tab's title:
+
+```text
+       ┌─ Status (3) ──┐
+       │  Branches (12)│   ←/→ between tab titles
+       │  Tags (4)     │   (header focus carries
+       │  Stashes (1)  │    across switches)
+       └─ Worktrees (2)┘
+              ↑↓
+       ──────────────
+       [Branches (12)]   ← Header is its own cursor target.
+                            ↑ from item index 0 lands here.
+                            Enter drills to the dedicated view (`g b`).
+       ──────────────
+       *  main           ← Items list. ↑/↓ navigates;
+          feat/x            Enter performs per-entity action;
+          feat/y            ↓ from header re-enters here.
+```
 
 | Key | Action |
 |-----|--------|
-| `←` / `→` | Switch between sidebar tabs (Status / Branches / Tags / Stashes / Worktrees) |
-| `↑` / `↓`, `j` / `k` | Navigate items within the active tab's list |
-| `Enter` | Per-entity primary action — checkout for branches, open diff for stashes, drill into the dedicated view for tabs without a primary action |
+| `←` / `→` | Switch between sidebar tabs (Status / Branches / Tags / Stashes / Worktrees). Header focus carries across switches. |
+| `↑` / `↓`, `j` / `k` | Navigate items within the active tab's list. ↑ at index 0 promotes the cursor onto the active tab's header. |
+| `Enter` (on items) | Per-entity primary action — checkout for branches, open diff for stashes, drill into the dedicated view for tabs without a primary action. |
+| `Enter` (on header) | Drill into the dedicated view for the active tab (`g b` / `g t` / `g z` / `g w` / `g s`) regardless of items. |
 | `D` / `R` / `u` / `+P` / `F` | Branches: delete / rename / set-upstream / push / fetch |
 | `a` / `p` / `X` | Stashes: apply / pop / drop |
 | `T` / `P` | Tags: delete / push |
 | `W` | Worktrees: remove |
 
-The sidebar's per-entity ops fire via the same dispatch as the dedicated views, so muscle memory carries across.
+The cursor only ever appears in one place. When the header is focused, the items render without their selection highlight; when an item is focused, the header renders as the normal active title. The per-entity ops fire via the same dispatch as the dedicated views, so muscle memory carries across.
 
 ### Inspector (focused)
 
