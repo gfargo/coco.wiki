@@ -79,10 +79,14 @@ For the full navigation reference — chord rules, contextual transitions (`Ente
 
 In status view:
 
-- `j` / `k` or arrows move through changed files.
-- `Enter` opens the selected file in the dedicated diff view.
+- Files render under `▾ Staged (n)` / `▾ Unstaged (n)` / `▾ Untracked (n)` headers in canonical order.
+- `j` / `k` or arrows move through files within the active group.
+- `←` / `→` jumps between groups (lands on the group's first file).
+- `↑` at the first file of a group promotes the cursor onto the group header. `↓` from the header re-enters the group.
+- `Enter` on a file opens the diff. `Enter` on a group header fires the batch action: `Unstage all staged files`, `Stage all unstaged files`, or `Stage all untracked files` (the last requires y-confirm).
 - `Space` stages or unstages the selected file.
 - `z` asks to revert the selected file. Press `y` to confirm or `n`/`Esc` to cancel.
+- `1` / `2` / `3` toggle the staged / unstaged / untracked visibility mask.
 
 In diff view:
 
@@ -90,7 +94,10 @@ In diff view:
 - `PageUp` / `PageDown` scroll the diff.
 - `Space` stages or unstages the selected hunk.
 - `z` asks to revert the selected hunk. Press `y` to confirm or `n`/`Esc` to cancel.
-- `Esc` or `<` pops the navigation stack — you'll return to whichever view pushed diff (status or history).
+- `[` / `]` jumps between hunks (or files in stash diffs).
+- `Esc` or `<` pops the navigation stack so you return to whichever view pushed diff (status or history).
+
+Stash diffs render multiple files in one scrolling stream. Each `diff --git` row paints as a compact `▾ <path>` header (`> <path>` in ASCII mode), and the file the cursor is currently scrolled inside gets selection styling so the active context is always visible.
 
 Real diffs stay in the main panel so long diffs do not overflow the right dock. The right dock stays focused on metadata and commit actions.
 
@@ -208,12 +215,17 @@ The cursor only ever appears in one place. When the header is focused, the items
 
 ### Inspector (focused)
 
-When focused (via `tab`), the inspector expands to ~40% of width.
+When focused (via `tab`), the inspector expands to ~40% of width. Two tabs share the panel: `[Inspector]` shows commit metadata and the changed-file list; `[Actions]` shows the per-entity action cheat-sheet and is itself a cursor-navigable list.
 
 | Key | Action |
 |-----|--------|
-| `[` / `]` | Cycle inspector tabs (only visible on short terminals where the inspector is in tabbed mode) |
-| `↑` / `↓` | Move the file-list cursor (history view inspector) |
+| `[` / `]` | Toggle between `[Inspector]` and `[Actions]` tabs |
+| `↑` / `↓` (Inspector tab) | Move the file-list cursor |
+| `↑` / `↓` (Actions tab) | Move the cursor through the action list |
+| `Enter` (Inspector tab) | Open the diff for the cursored file |
+| `Enter` (Actions tab) | Fire the cursored action (cherry-pick / revert / reset / yank / open in browser, etc.) |
+
+The Actions tab dispatches the same events the matching keystroke would fire, so the action list stays in sync with the keyboard. The active row gets the same selection styling sidebar headers and status group headers use, so the visual cue is consistent across surfaces.
 
 ### Compose
 

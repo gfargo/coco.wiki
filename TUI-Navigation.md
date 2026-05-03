@@ -126,6 +126,17 @@ The breadcrumb is purely informational — there's no clickable navigation throu
 
 The shell architecture landed in v0.34.0 (TUI shell epic, [#747](https://github.com/gfargo/coco/issues/747)). The releases since have layered on a navigable, action-rich workstation. Highlights worth knowing if you came from an earlier version:
 
+### v0.40.0 — unified three-tier navigation
+
+Wherever a list of items lives inside a named group, the group's title is now a first-class cursor target with its own canonical action. The same mental model carries across all four surfaces it applies to:
+
+- **Sidebar.** `↑` at items index 0 promotes the cursor onto the active tab's header (Branches / Tags / Stashes / Worktrees). `←` / `→` scans neighboring tab headers; `Enter` on the header drills into the dedicated view.
+- **Status view.** Files render under `▾ Staged (n)` / `▾ Unstaged (n)` / `▾ Untracked (n)`. `←` / `→` jumps between groups; `↑` at a group's first file promotes to the header; `Enter` on a header fires the batch action (`Stage all unstaged`, `Unstage all staged`, `Stage all untracked` with y-confirm).
+- **Inspector Actions.** `[` / `]` toggles to the Actions tab; `↑` / `↓` moves the cursor; `Enter` fires the cursored action (cherry-pick, revert, reset, yank, open in browser).
+- **Stash diffs.** `diff --git` rows render as compact `▾ <path>` headers; the file the cursor is scrolled inside gets selection styling so the active context is always visible.
+
+Header focus persists across `←` / `→` switches in the sidebar so the user can scan tab → tab → drill in one fluid motion. All four surfaces use the same selection styling for their headers, so the visual cue is the same wherever you are.
+
 ### v0.39.0 — inspector and cross-list cursor sync
 
 - The right-hand inspector dropped its duplicative repo / branch / status trailer and added an `Actions:` section listing the keystrokes available on the cursored entity. Destructive actions render with a `[!]` marker.
