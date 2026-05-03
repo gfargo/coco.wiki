@@ -6,8 +6,8 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 
 ## Mental model
 
-- **Views** are top-level destinations. There are seven: `history`, `status`, `diff`, `compose`, `branches`, `tags`, and `stash`.
-- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`).
+- **Views** are top-level destinations. There are nine: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, and `pull-request`.
+- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
 - **The chrome adapts.** A `›`-separated breadcrumb in the header reflects the navigation stack; the footer's right-side global slot stays the same across views; help and palette read the active view to show the right scope.
@@ -23,8 +23,10 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Branches | `g b` | Local branches with divergence info; checkout/delete/create-PR via workflow keys. |
 | Tags | `g t` | Tag list. |
 | Stash | `g z` | Stash list; apply/drop via workflow keys. *(`g s` is reserved for status, hence `g z`.)* |
+| Worktrees | `g w` | Linked worktrees with current/dirty markers; remove via `W`. |
+| Pull request | `g p` | Dedicated PR action panel for the current branch (header, checks, reviews, body) with `m` merge / `x` close / `a` approve / `R` request changes / `c` comment / `O` open in browser. |
 
-`g g` is a separate chord that jumps to the **first commit** in the active history list — it pre-dates the view chords.
+`g g` is a separate chord that jumps to the **first commit** in the active history list — it pre-dates the view chords. `g H` (uppercase) on a diff view applies the cursored hunk to the index (companion to bare `H` which applies to the worktree). `g T` (uppercase) on the history view opens a new-tag prompt rooted at the cursored commit.
 
 ## Going back
 
@@ -94,6 +96,11 @@ The footer has two slots that don't overlap:
 
 In special modes (filter / help open / palette open), the global slot trims down (`q quit` always present) since `:` and `?` mean *close* in those contexts.
 
+A few keys are context-routed across surfaces:
+
+- **`[/]`** — diff view: jump previous/next hunk or file. Sidebar focused: cycle sidebar tabs. Inspector focused (on short terminals where the inspector is tabbed): cycle inspector tabs. Each context owns its meaning of the key; the footer hints surface which one applies.
+- **`←/→`** — sidebar focused: switch between Status / Branches / Tags / Stashes / Worktrees tabs. Vertical axis (`↑/↓`) navigates items within the active tab.
+
 ## Header breadcrumb
 
 The header shows where you are in the navigation stack as a `›`-separated trail:
@@ -115,26 +122,69 @@ The breadcrumb is purely informational — there's no clickable navigation throu
 - Empty / loading copy is unified across views and points users at the next sensible action — no blank screens.
 - The TUI is keyboard-only by design. Every action is reachable from the keymap or `:` palette. Mouse input is not consumed.
 
-## Migration notes (v0.34.0)
+## What's new since v0.34.0
 
-The shell architecture landed in v0.34.0 (TUI shell epic, [#747](https://github.com/gfargo/coco/issues/747)). One existing-keybinding change to know about:
+The shell architecture landed in v0.34.0 (TUI shell epic, [#747](https://github.com/gfargo/coco/issues/747)). The releases since have layered on a navigable, action-rich workstation. Highlights worth knowing if you came from an earlier version:
 
-> **`g` is now a chord prefix.** Pressing `g` alone no longer toggles the graph immediately — it waits for the second key. The graph toggle moved to **`\`**. This was a deliberate trade: previously `g` did `toggleGraph` as a side effect of starting a `gg` chord, which caused a brief flicker on every `g`-prefixed sequence.
+### v0.39.0 — inspector and cross-list cursor sync
+
+- The right-hand inspector dropped its duplicative repo / branch / status trailer and added an `Actions:` section listing the keystrokes available on the cursored entity. Destructive actions render with a `[!]` marker.
+- Inspector at rest is narrow (~22% of width); focusing it via `tab` expands to ~40% so the metadata, body preview, and action panel get the room they need. Mirrors the existing sidebar focus-expand pattern.
+- On short terminals (rows < 28), the inspector collapses into a tabbed `[Inspector] Actions` layout. `[/]` while the inspector is focused cycles tabs.
+- Cursoring a branch in the sidebar / branches view auto-jumps the history panel cursor to that branch's tip commit (debounced 150ms). Same for tags. A `Synced history to <ref>` status confirms the jump even when the dedicated branches view obscures the history graph.
+- Current branch always pins to position 0 of the branches list regardless of sort mode. After a checkout, the cursor snaps back to row 0 so it lands on the just-checked-out branch.
+- New keys on the history view: `B` create branch from cursored commit, `gT` create tag from cursored commit. The prompt itself is the affirmative gate.
+- Header label is `coco` (was `coco ui`).
+
+### v0.38.0 — action surface
+
+- Pull-request panel via `g p`: header / checks / reviews / body with `m` / `x` / `a` / `R` / `c` / `O` action keys.
+- History-view mutations: `R` revert, `Z` reset (soft / mixed / hard mode prompt), `i` interactive rebase. All routed through y-confirm or mode prompt.
+- `d` on a commit-diff or stash-diff toggles between unified and side-by-side rendering. Persists per-repo. Falls back to unified on terminals narrower than 120 cols.
+- `H` on a diff view applies the cursored hunk to the worktree (`git apply`). `gH` applies to the index (`git apply --cached`).
+- Higher-fidelity commit graph: pattern junctions (`├╮` / `├╯`), per-lane coloring, distinct merge / HEAD glyphs (`◆` / `◉`).
+- In-sidebar selection: when sidebar is focused, `←/→` switch tabs and `↑/↓` (or `j/k`) navigate items. Per-entity ops (Enter checkout / `a` apply / `D` delete / etc.) fire from the sidebar without drilling into the dedicated view.
+- Multi-line input prompt for PR comments + review bodies. Enter inserts a newline; `Ctrl+D` submits. Single-line prompts (branch names, merge strategies) keep Enter as submit.
+- Branches list polish: dropped "even with X" noise, added relative timestamps (`today` / `Nd` / `Nw`), four-state remote indicator (`*` / `◌` / `≡` / `↕`).
+- Stash diff header surfaces `@{N} <message> on <branch>` instead of the raw timestamp ref.
+
+### v0.37.0 — quick-win affordances
+
+- `y` / `Y` yank the cursored identifier (commit hash, branch, tag, stash ref, file path) to the system clipboard from every promoted view.
+- `1` / `2` / `3` on the status view toggle staged / unstaged / untracked visibility.
+- `/path:src/foo` and `/author:alice` re-run `git log` with the matching flags so commits touching a path or by a given author show up without dropping to a shell.
+
+### v0.34.0 — chord prefix
+
+> **`g` is now a chord prefix.** Pressing `g` alone no longer toggles the graph immediately — it waits for the second key. The graph toggle moved to **`\`**. Previously `g` did `toggleGraph` as a side effect of starting a `gg` chord, which caused a brief flicker on every `g`-prefixed sequence.
 
 If you had muscle memory for `g`, you can either retrain to `\` or use `:` and search for "graph" to invoke it from the palette.
 
 ## Quick reference card
 
 ```text
-Navigation              Within a view             Modes
-  g h  history            j/k, ↑/↓  move            ?    help (toggles)
-  g s  status             gg / G    top / bottom    :    palette (toggles)
-  g d  diff               n / N     next / prev     /    search (toggles)
-  g c  compose            Tab       focus next      Esc  close mode / back
-  g b  branches           [/]       sidebar tab     <    back (nav stack)
-  g t  tags               1-5       sidebar jump
-  g z  stash              \         toggle graph    Quit
-                          r         refresh           q, Ctrl+C
+Navigation              Within a view              Modes
+  g h  history            j/k, ↑/↓   move             ?    help (toggles)
+  g s  status             gg / G     top / bottom     :    palette (toggles)
+  g d  diff               n / N      next / prev      /    search (toggles)
+  g c  compose            Tab        focus next       Esc  close mode / back
+  g b  branches           ←/→        sidebar tab      <    back (nav stack)
+  g t  tags               [/]        sidebar tab /    Quit
+  g z  stash                         inspector tab      q, Ctrl+C
+  g w  worktrees          1-5        sidebar jump
+  g p  pull request       \          toggle graph
+                          r          refresh
+                          d          unified ↔ split  (diff view)
+
+History view ops          Diff view ops              PR view ops
+  c   cherry-pick           H   apply hunk             m   merge
+  R   revert                gH  apply hunk to           x   close
+  Z   reset (mode prompt)       index                  a   approve
+  i   interactive rebase    [/] file/hunk nav          R   request changes
+  B   create branch here    space  stage/unstage       c   comment
+  gT  create tag here       z   revert                 O   open in browser
+  y/Y yank hash             c   cherry-pick file
+  O   open in browser
 ```
 
 For surface-specific actions (staging, hunks, commit compose, workflow keys like `D`/`X`/`I`), see the per-view sections in [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI).
