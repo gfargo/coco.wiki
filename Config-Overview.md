@@ -113,7 +113,7 @@ The `service` object configures the AI provider and model settings:
 |--------|------|---------|-------------|
 | `service.provider` | `"openai"` \| `"anthropic"` \| `"ollama"` | - | AI provider to use |
 | `service.model` | `string` \| `"dynamic"` | - | Model name, or `"dynamic"` for task-based routing |
-| `service.tokenLimit` | `number` | `2048` | Maximum tokens per request |
+| `service.tokenLimit` | `number` | `4096` | Maximum tokens per request (default raised from `2048` to match the canonical service configs in `langchain/utils.ts`) |
 | `service.temperature` | `number` | `0.4` | Randomness (0.0–1.0). Lower is more deterministic. |
 | `service.maxConcurrent` | `number` | `6` | Maximum concurrent requests |
 | `service.minTokensForSummary` | `number` | `400` | Minimum token count for a file group to be eligible for summarization |
@@ -216,8 +216,8 @@ Three authentication types are supported:
 {
   "service": {
     "provider": "anthropic",
-    "model": "claude-3-5-sonnet-latest",
-    "tokenLimit": 2048,
+    "model": "claude-haiku-4-5-20251001",
+    "tokenLimit": 4096,
     "temperature": 0.4,
     "authentication": {
       "type": "APIKey",
@@ -254,22 +254,19 @@ Three authentication types are supported:
 
 #### Supported Models
 
+Coco's diff-condensing pipeline is bounded summarization (input: a diff, output: 1-3 sentences). The fast / cheap tier of each provider is the right default for it; the larger models are worth picking only when summary quality is more important than latency or cost.
+
 **OpenAI Models:**
-- `gpt-4o` (recommended)
-- `gpt-4o-mini`
-- `gpt-4.1`, `gpt-4.1-mini`, `gpt-4.1-nano`
-- `gpt-4-turbo`
-- `gpt-4`
-- `gpt-3.5-turbo`
+- `gpt-4.1-nano` (default — fastest / cheapest in the GPT-4.1 line)
+- `gpt-4.1-mini`, `gpt-4.1` (step up if you want richer summaries)
+- `gpt-4o`, `gpt-4o-mini` (older but still solid)
+- `gpt-4-turbo`, `gpt-4`, `gpt-3.5-turbo` (legacy — pin only if you have a reason)
 
 **Anthropic Models:**
-- `claude-sonnet-4-0`
-- `claude-3-7-sonnet-latest`
-- `claude-3-5-sonnet-latest` (recommended)
-- `claude-3-5-haiku-latest`
-- `claude-3-opus-20240229`
-- `claude-3-sonnet-20240229`
-- `claude-3-haiku-20240307`
+- `claude-haiku-4-5-20251001` (default — current fast tier; right pick for diff condensing)
+- `claude-haiku-4-5`, `claude-sonnet-4-6`, `claude-opus-4-7` (current generation; pick the bigger model when quality matters more than speed)
+- `claude-sonnet-4-0` (earlier 4.x line)
+- `claude-3-7-sonnet-latest`, `claude-3-5-sonnet-latest`, `claude-3-5-haiku-latest`, `claude-3-opus-20240229`, `claude-3-sonnet-20240229`, `claude-3-haiku-20240307` (pre-4.x, kept for back-compat)
 
 **Ollama Models:**
 - `qwen2.5-coder:7b` (recommended for code)
@@ -278,6 +275,8 @@ Three authentication types are supported:
 - `codellama:7b`, `codellama:13b`, `codellama:34b`
 - `llama3.2:1b`, `llama3.2:3b`
 - And many more (see `src/lib/langchain/types.ts` for the full list)
+
+> **Picking a model for `coco`:** the diff-condensing pipeline doesn't reason or chain-of-thought; it summarizes. Default to your provider's fast tier and step up only when you've eyeballed a few generated commits and decided the quality isn't there. The defaults change over time as providers refresh their lineups — the values shipped in `src/lib/langchain/utils.ts` are the current recommendations.
 
 ## Config Management
 
