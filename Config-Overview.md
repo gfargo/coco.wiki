@@ -126,6 +126,45 @@ The `service` object configures the AI provider and model settings:
 | `service.requestOptions.maxRetries` | `number` | - | Maximum request retries |
 | `service.fields` | `object` | - | Provider-specific extra options forwarded to the LangChain client |
 
+#### Opt-in Fast Paths (lossy)
+
+The diff-condensing pipeline ships several **lossless** optimizations on by default — content-hash cache, trivial-shape skip for pure additions / deletions / renames / binary diffs, sort discipline, rate-limit retries. None of these change the output detail; they just avoid redundant work.
+
+`service.fastPath` exposes **opt-in lossy** optimizations that trade summary detail for speed. They are off by default. When you enable one, you accept that final commit messages on the affected file shapes may be blander than LLM-generated summaries — the templated extract names structural changes only.
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `service.fastPath.markdown` | `boolean` | `false` | Replace the LLM summary with a templated heading extract for `.md` / `.mdx` / `.markdown` modification diffs that have clear heading-level structural changes. Diffs without structural signals (paragraph-only edits) still go to the LLM regardless. |
+
+When to enable `fastPath.markdown`:
+
+- You commit doc changes frequently and want the speed win on docs-shaped commits.
+- Your downstream commit-message style for docs is naturally structural (e.g. "docs: update OAuth section") and doesn't lean on LLM-generated detail.
+- You're running on a slow / rate-limited model and the latency saved per markdown file is worth the loss in summary nuance.
+
+When to leave it off (default):
+
+- You want commit messages on doc commits to retain LLM-generated detail like "expanded the OAuth section with PKCE examples and clarified rate-limit behavior."
+- Your team uses doc commit messages for changelogs or audit trails.
+
+```json
+{
+  "service": {
+    "provider": "openai",
+    "model": "gpt-4.1-nano",
+    "fastPath": {
+      "markdown": true
+    }
+  }
+}
+```
+
+The templated summary format looks like:
+
+```
+Updated markdown `docs/configuration.md`. new sections: Authentication, Rate limits. updated sections: Setup. +85/-12 lines.
+```
+
 #### Dynamic Model Routing
 
 When `service.model` is set to `"dynamic"`, Coco selects a task-appropriate model automatically.
