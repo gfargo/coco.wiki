@@ -44,7 +44,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 
 ## Views
 
-`coco ui` has eleven top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
+`coco ui` has twelve top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
 
 | View | Chord | Start flag | Purpose |
 |------|-------|------------|---------|
@@ -59,6 +59,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Pull request | `g p` | — | Dedicated PR action panel: header, checks table, reviews summary, body preview. Action keys: `m` merge, `x` close, `a` approve, `R` request changes, `c` comment, `O` open in browser. |
 | Conflicts | `g x` | — | Conflict resolution helper, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | — | Chronological recovery log — every HEAD movement (commit, checkout, merge, reset, …) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
+| Bisect | `g B` | — | Bisect workflow surface. Shows the current candidate, the parsed decision log, and the action keys: `g` good / `b` bad / `s` skip / `x` reset. The title bar shows a `BISECTING` badge whenever a bisect is in progress. |
 
 The `--view` flag accepts `history`, `status`, or `diff` for the historical command-line surface. The other views are reached interactively via chords or by pressing `Enter` on a contextual selection.
 
@@ -82,7 +83,7 @@ Diff any two refs (branches, tags, or commits) without leaving the workstation. 
 ```text
 g h  history    g c  compose    g b  branches    g t  tags     g w  worktrees
 g s  status     g d  diff       g z  stash       g p  PR       g x  conflicts
-                                g r  reflog                    <    back
+                                g r  reflog      g B  bisect   <    back
 ```
 
 Selection state per view is preserved across navigation, and a `›`-separated breadcrumb in the header shows your current path.

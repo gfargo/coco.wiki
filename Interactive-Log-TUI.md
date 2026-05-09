@@ -41,7 +41,7 @@ The UI intentionally avoids showing every workflow at once. Advanced actions liv
 
 ## Navigation
 
-Even though `coco log -i` opens in the history view, the full `coco ui` navigation model is available without re-running the command — `g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g x`, `g r` jump to history / status / diff / compose / branches / tags / stash / worktrees / pull-request / conflicts / reflog; `<` or `Esc` pops back.
+Even though `coco log -i` opens in the history view, the full `coco ui` navigation model is available without re-running the command — `g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g x`, `g r`, `g B` jump to history / status / diff / compose / branches / tags / stash / worktrees / pull-request / conflicts / reflog / bisect; `<` or `Esc` pops back.
 
 For the complete navigation reference (chord rules, contextual transitions, palette, search, help, breadcrumb, themes, accessibility), see [TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation).
 

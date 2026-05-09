@@ -6,7 +6,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 
 ## Mental model
 
-- **Views** are top-level destinations. There are eleven: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `conflicts`, and `reflog`.
+- **Views** are top-level destinations. There are twelve: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `conflicts`, `reflog`, and `bisect`.
 - **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
@@ -27,6 +27,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Pull request | `g p` | Dedicated PR action panel for the current branch (header, checks, reviews, body) with `m` merge / `x` close / `a` approve / `R` request changes / `c` comment / `O` open in browser. |
 | Conflicts | `g x` | Conflict resolution helper view, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | Chronological recovery log — every HEAD movement (commit / checkout / merge / reset / etc.) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
+| Bisect | `g B` | Bisect workflow surface (#784). Capital B disambiguates from `g b` (branches). Shows the current candidate, the parsed decision log, and the four action keys: `g` good / `b` bad / `s` skip / `x` reset. |
 
 `g g` is a separate chord that jumps to the **first commit** in the active history list — it pre-dates the view chords. `g H` (uppercase) on a diff view applies the cursored hunk to the index (companion to bare `H` which applies to the worktree). `g T` (uppercase) on the history view opens a new-tag prompt rooted at the cursored commit.
 
@@ -78,6 +79,22 @@ History:   ↑/↓ move     · enter compare · m clear · esc back
 ```
 
 Outside the compare flow, `m` is unbound on those views except the dedicated PR view (where it triggers `merge`).
+
+### Bisect (#784)
+
+Bisect support pairs the `g B` view with a top-bar **BISECTING** badge so you can't lose the workflow. The TUI picks up an active bisect on its next refresh — start it from your shell with `git bisect start <bad-ref> <good-ref>` and re-open `coco ui`.
+
+| Trigger | Effect |
+|---------|--------|
+| `g B` | Push the bisect view. Shows current candidate (HEAD), parsed decision log, and the action keys. The view is reachable even when bisect is inactive — the empty-state hint tells you how to start one. |
+| `g` (on the bisect view) | Mark the current candidate as **good** (bug not yet present). Advances to the next candidate. |
+| `b` (on the bisect view) | Mark the current candidate as **bad** (bug present). Advances to the next candidate. |
+| `s` (on the bisect view) | Skip the current candidate (e.g. it doesn't build). Advances to the next candidate. |
+| `x` (on the bisect view) | Reset the bisect — discards in-progress state. Routed through the y-confirm path. |
+
+Inside the bisect view, `g` and `b` bypass the chord prefix — pressing `g` marks good rather than entering chord mode. The path back out is `<` / `Esc` (never a chord). Outside the view, `g`/`b`/`s`/`x` keep their existing semantics.
+
+The status line surfaces git's own *"Bisecting: N revisions left to test after this (roughly K steps)"* line after each decision so you always know how far you have to go.
 
 ## Command palette (`:`)
 
@@ -217,7 +234,8 @@ Navigation              Within a view              Modes
   g p  pull request       \          toggle graph
   g x  conflicts          r          refresh
   g r  reflog             d          unified ↔ split  (diff view)
-                          m          mark compare base (branches/tags/history)
+  g B  bisect             m          mark compare base (branches/tags/history)
+                          g/b/s/x    bisect: good/bad/skip/reset (bisect view)
 
 History view ops          Diff view ops              PR view ops
   c   cherry-pick           H   apply hunk             m   merge
