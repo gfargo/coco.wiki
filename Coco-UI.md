@@ -44,7 +44,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 
 ## Views
 
-`coco ui` has nine top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
+`coco ui` has eleven top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
 
 | View | Chord | Start flag | Purpose |
 |------|-------|------------|---------|
@@ -57,10 +57,23 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Stash | `g z` | — | List stashes; apply/drop via workflow keys. (`gs` is reserved for status, so stash uses `gz`.) |
 | Worktrees | `g w` | — | List linked worktrees with current/dirty markers; remove via `W`. |
 | Pull request | `g p` | — | Dedicated PR action panel: header, checks table, reviews summary, body preview. Action keys: `m` merge, `x` close, `a` approve, `R` request changes, `c` comment, `O` open in browser. |
+| Conflicts | `g x` | — | Conflict resolution helper, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
+| Reflog | `g r` | — | Chronological recovery log — every HEAD movement (commit, checkout, merge, reset, …) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 
 The `--view` flag accepts `history`, `status`, or `diff` for the historical command-line surface. The other views are reached interactively via chords or by pressing `Enter` on a contextual selection.
 
 History mode starts in compact graph mode. Press `\` to toggle to full graph mode when you want higher topology fidelity — pattern junctions (`├╮` / `├╯`), per-lane coloring, distinct merge / HEAD glyphs (`◆` / `◉`), and graph continuation rows.
+
+## Compare two refs
+
+Diff any two refs (branches, tags, or commits) without leaving the workstation. The flow:
+
+1. From **branches**, **tags**, or **history**, press `m` on a row to mark the cursored ref as the compare base. The status banner sticks (*"Compare base: \<label\> — press enter on another ref to diff"*) and the footer adapts to show `enter compare · m clear`.
+2. Navigate to a second ref on any of those three views.
+3. Press `Enter` to push the diff view in `compare` mode (`git diff <base>..<head>`).
+4. `<` or `Esc` pops the diff and clears the base automatically.
+
+`m` again on the same ref toggles the base off without leaving the view. Outside the compare flow, `m` is unbound on those views.
 
 ## Navigation
 
@@ -68,7 +81,8 @@ History mode starts in compact graph mode. Press `\` to toggle to full graph mod
 
 ```text
 g h  history    g c  compose    g b  branches    g t  tags     g w  worktrees
-g s  status     g d  diff       g z  stash       g p  PR       <    back
+g s  status     g d  diff       g z  stash       g p  PR       g x  conflicts
+                                g r  reflog                    <    back
 ```
 
 Selection state per view is preserved across navigation, and a `›`-separated breadcrumb in the header shows your current path.

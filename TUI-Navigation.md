@@ -6,7 +6,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 
 ## Mental model
 
-- **Views** are top-level destinations. There are nine: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, and `pull-request`.
+- **Views** are top-level destinations. There are eleven: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `conflicts`, and `reflog`.
 - **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
@@ -25,6 +25,8 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Stash | `g z` | Stash list; apply/drop via workflow keys. *(`g s` is reserved for status, hence `g z`.)* |
 | Worktrees | `g w` | Linked worktrees with current/dirty markers; remove via `W`. |
 | Pull request | `g p` | Dedicated PR action panel for the current branch (header, checks, reviews, body) with `m` merge / `x` close / `a` approve / `R` request changes / `c` comment / `O` open in browser. |
+| Conflicts | `g x` | Conflict resolution helper view, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
+| Reflog | `g r` | Chronological recovery log — every HEAD movement (commit / checkout / merge / reset / etc.) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 
 `g g` is a separate chord that jumps to the **first commit** in the active history list — it pre-dates the view chords. `g H` (uppercase) on a diff view applies the cursored hunk to the index (companion to bare `H` which applies to the worktree). `g T` (uppercase) on the history view opens a new-tag prompt rooted at the cursored commit.
 
@@ -45,8 +47,37 @@ Some keys perform navigation based on what's selected:
 |---------|--------|
 | `Enter` on a commit (history view) | Push diff scoped to that commit. The diff view inherits the selection so `<` returns to the same row. |
 | `Enter` on a file (status view) | Push diff scoped to that file. `<` returns to status. |
+| `Enter` on a reflog row | Push diff scoped to that entry's hash (#781). |
 | `e` from status or diff | Push compose and start editing. From inside compose, `e` toggles edit mode without re-pushing. |
 | `c` from status or diff | Push compose and run `createManualCommit` — the result (success or hook output) lands in compose so you can see it. |
+
+## Cross-view workflows
+
+Some flows span multiple views — you mark a state on one view and then act on it from a different one. The footer hints adapt to the flow state so the override is always discoverable.
+
+### Compare two refs (#779)
+
+Diff any two refs (branches, tags, or commits) without leaving the workstation:
+
+| Step | Trigger | Effect |
+|------|---------|--------|
+| 1 | `m` on a row in branches / tags / history | Mark the cursored ref as the **compare base**. Status banner sticks: *"Compare base: \<label\> — press enter on another ref to diff."* |
+| 2 | `m` on the same ref again | Toggle the base off (no Enter needed). |
+| 3 | Navigate to a second ref on any of branches / tags / history | (no key required — just move) |
+| 4 | `Enter` on that second ref | Push the diff view in `compare` mode, showing `git diff <base>..<head>`. |
+| 5 | `<` / `Esc` | Pop the diff. The compare base clears automatically when the diff is popped. |
+
+The compare diff is read-only — no per-file cherry-pick or hunk-apply across arbitrary refs (those don't have a sensible mutate-from-here flow). Just scroll with `j/k`, toggle split mode with `d`, and back out with `<`.
+
+While a base is set, the footer adapts on every compare-flow target view:
+
+```text
+Branches:  ↑/↓ branches · enter compare · m clear · esc back
+Tags:      ↑/↓ tags     · enter compare · m clear · esc back
+History:   ↑/↓ move     · enter compare · m clear · esc back
+```
+
+Outside the compare flow, `m` is unbound on those views except the dedicated PR view (where it triggers `merge`).
 
 ## Command palette (`:`)
 
@@ -184,8 +215,9 @@ Navigation              Within a view              Modes
   g z  stash                         inspector tab      q, Ctrl+C
   g w  worktrees          1-5        sidebar jump
   g p  pull request       \          toggle graph
-                          r          refresh
-                          d          unified ↔ split  (diff view)
+  g x  conflicts          r          refresh
+  g r  reflog             d          unified ↔ split  (diff view)
+                          m          mark compare base (branches/tags/history)
 
 History view ops          Diff view ops              PR view ops
   c   cherry-pick           H   apply hunk             m   merge
