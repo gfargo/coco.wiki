@@ -82,6 +82,7 @@ The `logTui` object configures the full-screen `coco log -i` experience.
 | `logTui.theme.borderStyle` | `"round"` \| `"single"` \| `"classic"` | `"round"` | Panel border style, with `classic` used for ASCII-friendly terminals |
 | `logTui.theme.ascii` | `boolean` | auto-detected | Force ASCII-compatible borders |
 | `logTui.theme.colors` | `object` | preset values | Semantic color token overrides |
+| `logTui.idleTips` | `boolean` | `false` | Rotate short usage tips through the status line after ~10s of idle. Off by default so the status line stays quiet for users who prefer minimal chrome; flip on if you're new to the chord model and want the prompts. |
 
 Example:
 
