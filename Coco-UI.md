@@ -44,7 +44,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 
 ## Views
 
-`coco ui` has twelve top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
+`coco ui` has thirteen top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
 
 | View | Chord | Start flag | Purpose |
 |------|-------|------------|---------|
@@ -60,6 +60,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Conflicts | `g x` | — | Conflict resolution helper, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | — | Chronological recovery log — every HEAD movement (commit, checkout, merge, reset, …) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 | Bisect | `g B` | — | Bisect workflow surface. Shows the current candidate, the parsed decision log, and the action keys: `g` good / `b` bad / `s` skip / `x` reset. The title bar shows a `BISECTING` badge whenever a bisect is in progress. |
+| Changelog | `L` | — | Full-screen AI-generated changelog for the current branch. Reached via `L` from history or branches (not a `g`-chord). Per-branch cache; `r` regenerates, `y` yanks, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with the content. |
 
 The `--view` flag accepts `history`, `status`, or `diff` for the historical command-line surface. The other views are reached interactively via chords or by pressing `Enter` on a contextual selection.
 
@@ -166,8 +167,12 @@ History view actions all route through y-confirm or a mode prompt — none fire 
 | `R` | Revert the cursored commit (`git revert --no-edit`) |
 | `Z` | Reset to the cursored commit. Opens a soft / mixed / hard mode prompt; recovery instructions surface in the status line for `--hard`. |
 | `i` | Start an interactive rebase from the cursored commit's parent (`git rebase -i <sha>^`). Lowercase `i` so the global `I` ai-commit-summary stays reachable. |
-| `B` | Create a branch rooted at the cursored commit (`git branch <name> <sha>`). Prompts for the name; HEAD stays put. |
+| `B` | Create a branch rooted at the cursored commit (`git switch -c <name> <sha>`). Prompts for the name and checks out the new branch. |
 | `gT` | Create a lightweight tag at the cursored commit (`git tag <name> <sha>`). |
+| `C` | **Create a pull request for the current branch**. Generates the PR title + body via `coco changelog` against the default branch, opens a multi-line review prompt pre-filled with the seeded content (`Ctrl+D` submits, `Esc` cancels). Auto-detects the head + base branches; surfaces a pointer if a PR is already open for the branch. |
+| `L` | **Generate a changelog for the current branch** in a full-screen view. Per-branch cache so re-entry is instant; `r` regenerates, `y` yanks to clipboard, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with this content, `<` / `Esc` exits. |
+
+After a successful split-apply or single commit, the freshly created commits get a `▎` accent marker next to their short hash for ~5 seconds so you can see at a glance which rows the operation just created.
 
 ### Diff view
 
@@ -246,13 +251,17 @@ The Actions tab dispatches the same events the matching keystroke would fire, so
 
 | Key | Action |
 |-----|--------|
-| `e` | Edit commit compose fields (also pushes compose if you're elsewhere) |
+| `e` | Edit commit compose fields inline (also pushes compose if you're elsewhere) |
+| `E` | **Open the commit draft in `$EDITOR` / `$VISUAL`**. Round-trips the current draft through a temp file so you get the full power of your editor (markdown highlighting, paste, multi-line nav). On save, the content gets re-split into summary + body. A crashed editor preserves the existing draft. Also works from `status` and `diff` views (pushes into compose first). |
 | `c` | Commit staged changes (also pushes compose first so the result lands in view) |
+| `S` | **Split the staged set into multiple commits**. Opens an overlay with the LLM-generated plan (`y` apply / `r` regenerate / `<` cancel). Each group's title respects your conventional-commits + commitlint config. See [Commit Split](https://github.com/gfargo/coco/wiki/Commit-Split) for the full flow. |
 | `Tab` | Switch summary/body fields while editing |
 | `Enter` (in editor) | Move from summary to body, or finish body editing |
 | `Ctrl+U` (in editor) | Clear the active field |
 | `Esc` (in editor) | Leave edit mode |
-| `I` | Confirm and generate an AI commit draft |
+| `I` | Generate an AI commit draft from the staged changes |
+
+After a successful operation (commit / split / etc.), the status line surfaces a directive next-step hint: "Created N commits — press gh to view them in history. 6 unstaged + 3 untracked remaining — press gs to stage, I to draft AI commit message."
 
 ### Input prompts
 

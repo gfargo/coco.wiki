@@ -4,10 +4,23 @@ Commit split helps turn a broad staged change set into smaller, related commits.
 
 ## Quick Start
 
+### From the workstation (recommended)
+
 ```bash
 # Stage your changes
 git add .
 
+# Open the workstation, jump to compose, press S
+coco ui
+# In compose: press S to open the split overlay
+# Review the plan; press y to apply or r to regenerate
+```
+
+The split overlay is a first-class workstation surface — animated spinner during plan generation, scrollable plan review (`j/k` / arrows / `pgup/pgdn` / `gg/G`), per-branch yank / external-editor / create-PR follow-ups after apply. Just-landed commits get a `▎` accent marker in history for a few seconds after apply so you can see exactly what the operation created.
+
+### From the CLI
+
+```bash
 # Generate a split plan (non-mutating)
 coco commit split --plan -i
 
@@ -68,6 +81,23 @@ Any provider works (OpenAI, Anthropic, Ollama). If you are using
 [dynamic model routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing),
 the split plan uses the `commit` task model.
 
+## Commit Message Style
+
+Split commits inherit the same prompt-context as a regular `coco commit`:
+
+- **Conventional Commits**: when `config.conventionalCommits` is `true` (or `--conventional` is set), each group's title follows the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/) spec — `<type>(<scope>)<!>: <subject>`, imperative mood, <72 chars.
+- **Commitlint integration**: if your project has a commitlint config (`.commitlintrc.*`, `commitlint.config.*`, etc.), its rules are fed into the prompt so each group's title respects them. Auto-detected — no flag required.
+- **Branch name context**: when `config.includeBranchName` isn't disabled, the current branch is included as context.
+- **Temperature / model selection**: split uses the same LLM service config as `coco commit` (including dynamic model routing — the `commit` task model drives the plan).
+
+A typical conventional-commits plan looks like:
+
+```
+1. feat(widgets): add button and modal source files
+2. test(widgets): cover button happy path and edge cases
+3. docs(widgets): document widget v2 API and migration path
+```
+
 ## Safety Rules
 
 - Every staged file must appear exactly once in the plan.
@@ -78,6 +108,21 @@ the split plan uses the `commit` task model.
 - Apply mode unstages the current index, stages one group at a time, applies selected hunks
   with `git apply --cached`, and uses the existing `createCommit` utility.
 - Unstaged overlap blocks whole-file apply mode.
+- **Each commit is HEAD-verified post-creation**. If `git commit` returns success without advancing HEAD (a rare but real failure mode — some hook configurations), the operation surfaces a clear error per-group rather than silently swallowing it.
+- **Empty groups are filtered out before apply.** Rescue passes can occasionally produce a group with zero claims; those are dropped pre-apply.
+
+## Resilient Plan Validation
+
+The split prompt asks the model for a JSON plan matching a strict schema. Real LLM output occasionally drifts — common failure modes include inventing hunk IDs that don't exist (when the staged set is all new files), claiming the same file via both `files[]` and `hunks[]`, or forgetting a staged file.
+
+Rather than failing the whole operation, the validator runs four in-process rescue passes before giving up:
+
+1. **`rescuePhantomHunks`** — empty-inventory `path::hunk-1` entries get promoted to file-level claims.
+2. **`rescueMixedFiles`** — files claimed via both modes get their hunks dropped (files-level claim wins).
+3. **`rescueMissingFiles`** — unclaimed staged files get appended as a synthetic "misc" group.
+4. **`dropEmptyGroups`** — groups left with no claims after the rescues are filtered out.
+
+Only when the rescued plan still fails validation does the retry loop fire (up to 3 attempts, with the validator's specific complaints fed back as `previous_attempt_feedback`).
 
 ## Hunk-Level Limits
 

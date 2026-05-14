@@ -6,8 +6,8 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 
 ## Mental model
 
-- **Views** are top-level destinations. There are twelve: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `conflicts`, `reflog`, and `bisect`.
-- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`).
+- **Views** are top-level destinations. There are thirteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `conflicts`, `reflog`, `bisect`, and `changelog`.
+- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g x`, `g r`, `g B`).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
 - **The chrome adapts.** A `›`-separated breadcrumb in the header reflects the navigation stack; the footer's right-side global slot stays the same across views; help and palette read the active view to show the right scope.
@@ -28,8 +28,23 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Conflicts | `g x` | Conflict resolution helper view, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | Chronological recovery log — every HEAD movement (commit / checkout / merge / reset / etc.) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 | Bisect | `g B` | Bisect workflow surface (#784). Capital B disambiguates from `g b` (branches). Shows the current candidate, the parsed decision log, and the four action keys: `g` good / `b` bad / `s` skip / `x` reset. |
+| Changelog | `L` | Full-screen AI-generated changelog for the current branch (#914). Reached via `L` from history or branches rather than a `g`-prefixed chord. Per-branch cache; `r` regenerates, `y` yanks, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with the content. |
 
 `g g` is a separate chord that jumps to the **first commit** in the active history list — it pre-dates the view chords. `g H` (uppercase) on a diff view applies the cursored hunk to the index (companion to bare `H` which applies to the worktree). `g T` (uppercase) on the history view opens a new-tag prompt rooted at the cursored commit.
+
+### One-keystroke workflows (not view-jumps)
+
+A few uppercase keys kick off workflows that span multiple views. These aren't chords; press them once and the workflow takes over.
+
+| Key | Where | Action |
+|-----|-------|--------|
+| `C` | history / branches | **Create a pull request** for the current branch. Seeds the title + body from a generated changelog and opens a multi-line prompt for review. |
+| `L` | history / branches | **Generate a changelog** for the current branch in a full-screen surface. Per-branch cache; `r` regenerates, `y` yanks to clipboard, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with this content. |
+| `S` | compose | **Split the staged set into multiple commits**. Opens an overlay with the LLM-generated plan. `y` apply / `r` regenerate / `<` cancel. |
+| `E` | compose / status / diff | **Open the current commit draft in `$EDITOR`**. Round-trips through a temp file; on save the content is re-split into summary + body. Companion to lowercase `e` (inline edit). |
+| `I` | compose / status / diff | Generate an AI commit draft from the staged set. |
+| `B` | history (on a commit) | **Create a branch** rooted at the cursored commit (`git switch -c`). |
+| `+` | branches view / sidebar branches tab | **Create a branch** from HEAD (`git switch -c`). |
 
 ## Going back
 

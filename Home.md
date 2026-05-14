@@ -51,8 +51,10 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 
 **[🖥️ Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI)**
 - Use `coco ui` as a GitKraken-style terminal Git workstation
-- Seven top-level views (history, status, diff, compose, branches, tags, stash) with chord-driven navigation
+- Twelve top-level views (history, status, diff, compose, branches, tags, stash, worktrees, pull-request, conflicts, reflog, bisect, changelog) with chord-driven navigation
 - Stage files/hunks, compose commits, request explicit AI drafts after confirmation
+- One-keystroke workflows: `S` split staged changes, `L` generate a changelog, `C` create a PR seeded from changelog, `E` open the commit draft in `$EDITOR`
+- Just-landed commits get a `▎` marker for ~5s after apply so you can see what an operation just created
 - Keep `coco log -i` as a supported alias into history mode
 
 **[🧭 TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation)**
@@ -69,6 +71,8 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 **[🧩 Commit Split](https://github.com/gfargo/coco/wiki/Commit-Split)**
 - Plan smaller related commits from broad staged changes
 - Apply file-level and hunk-level split commit groups
+- Inherits your conventional-commits + commitlint + branch-name config — same standards as `coco commit`
+- Available as a one-keystroke (`S`) workflow from inside `coco ui` with animated overlay, per-commit HEAD verification, and a four-pass rescue chain that recovers from common LLM output drift
 - Understand safety checks and fail-closed behavior
 
 **[🧠 Dynamic Model Routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing)**

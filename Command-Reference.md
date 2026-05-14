@@ -408,9 +408,15 @@ config needs attention.
 
 ## Global Options
 
-These options work with all commands:
+These options work with **all commands** — they're inherited at the yargs root, so any subcommand sees them:
 
 ```bash
+# Target a specific repository directory (alias: --cwd)
+# Lets you drive coco against any repo without `cd`-ing first.
+# Every command — commit, log, ui, recap, changelog, review,
+# cache, doctor, init — respects this.
+--repo <dir>
+
 # Verbose output for debugging
 --verbose
 
@@ -423,6 +429,30 @@ These options work with all commands:
 # Display version
 --version
 ```
+
+### `--repo` examples
+
+```bash
+# Generate a commit message for another project from your current shell
+coco commit --repo ~/work/api
+
+# Open the workstation against any repo without cd
+coco ui --repo ~/work/api
+
+# Inspect another repo's log
+coco log --repo ~/work/api --limit 10
+
+# Run the doctor against a specific project
+coco doctor --repo ~/work/api
+
+# Initialize a project config without cd
+coco init --repo ~/work/api --scope project
+
+# All of the above also accept `--cwd` as an alias
+coco commit --cwd ~/work/api
+```
+
+When `--repo` is set, coco `chdir`s to the path up-front and binds its git instance to it, so config lookup, commitlint discovery, simple-git operations, and downstream path resolution all see the same root.
 
 ## Common Workflows
 
