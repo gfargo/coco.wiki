@@ -79,7 +79,15 @@ staged changes and propose groupings. Make sure your `.coco.config.json` has a w
 
 Any provider works (OpenAI, Anthropic, Ollama). If you are using
 [dynamic model routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing),
-the split plan uses the `commit` task model.
+the split plan uses the dedicated `commitSplit` task model — distinct from the
+regular `commit` task and floored at a stronger model even in `cost` preference
+(`gpt-4.1-mini` for OpenAI, `claude-3-5-sonnet-latest` for Anthropic,
+`qwen2.5-coder:14b` for Ollama). The split planner's structured-output
+constraints are stricter than free-form commit message generation, so using a
+nano-class model leads to repeated validator rejections.
+
+The diff-summary pre-pass still uses the regular `commit` / `summarize` model
+so the cost increase is bounded to the (single) plan-generation call.
 
 ## Commit Message Style
 
@@ -88,7 +96,7 @@ Split commits inherit the same prompt-context as a regular `coco commit`:
 - **Conventional Commits**: when `config.conventionalCommits` is `true` (or `--conventional` is set), each group's title follows the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/) spec — `<type>(<scope>)<!>: <subject>`, imperative mood, <72 chars.
 - **Commitlint integration**: if your project has a commitlint config (`.commitlintrc.*`, `commitlint.config.*`, etc.), its rules are fed into the prompt so each group's title respects them. Auto-detected — no flag required.
 - **Branch name context**: when `config.includeBranchName` isn't disabled, the current branch is included as context.
-- **Temperature / model selection**: split uses the same LLM service config as `coco commit` (including dynamic model routing — the `commit` task model drives the plan).
+- **Temperature / model selection**: split uses the same LLM service config as `coco commit`, but the plan generator routes through the dedicated `commitSplit` dynamic-model task (see [Requirements](#requirements) above). The diff-summary pre-pass continues to use the regular `commit` / `summarize` model.
 
 A typical conventional-commits plan looks like:
 
@@ -115,12 +123,14 @@ A typical conventional-commits plan looks like:
 
 The split prompt asks the model for a JSON plan matching a strict schema. Real LLM output occasionally drifts — common failure modes include inventing hunk IDs that don't exist (when the staged set is all new files), claiming the same file via both `files[]` and `hunks[]`, or forgetting a staged file.
 
-Rather than failing the whole operation, the validator runs four in-process rescue passes before giving up:
+Rather than failing the whole operation, the validator runs six in-process rescue passes before giving up:
 
-1. **`rescuePhantomHunks`** — empty-inventory `path::hunk-1` entries get promoted to file-level claims.
-2. **`rescueMixedFiles`** — files claimed via both modes get their hunks dropped (files-level claim wins).
-3. **`rescueMissingFiles`** — unclaimed staged files get appended as a synthetic "misc" group.
-4. **`dropEmptyGroups`** — groups left with no claims after the rescues are filtered out.
+1. **`rescueDuplicateFiles`** — files listed in more than one group's `files[]` keep their first occurrence (in plan order) and get dropped from subsequent groups.
+2. **`rescueDuplicateHunks`** — hunk IDs listed in more than one group's `hunks[]` keep their first occurrence and get dropped from subsequent groups.
+3. **`rescuePhantomHunks`** — empty-inventory `path::hunk-1` entries get promoted to file-level claims.
+4. **`rescueMixedFiles`** — files claimed via both modes get their hunks dropped (files-level claim wins).
+5. **`rescueMissingFiles`** — unclaimed staged files get appended as a synthetic "misc" group.
+6. **`dropEmptyGroups`** — groups left with no claims after the rescues are filtered out.
 
 Only when the rescued plan still fails validation does the retry loop fire (up to 3 attempts, with the validator's specific complaints fed back as `previous_attempt_feedback`).
 
@@ -150,5 +160,27 @@ Try adding context with `--additional`:
 coco commit split --plan -i --additional "This branch adds auth and updates tests"
 ```
 
-Or use a stronger model for the commit task via
-[dynamic model routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing).
+Or override the `commitSplit` task model in your config to a stronger model than the
+floor — see [dynamic model routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing):
+
+```json
+{
+  "service": {
+    "model": "dynamic",
+    "dynamicModels": { "commitSplit": "gpt-4.1" }
+  }
+}
+```
+
+**"Failed to produce a valid commit-split plan after 3 attempts"**
+
+The plan generator runs six rescue passes before falling back to retries (see
+[Resilient Plan Validation](#resilient-plan-validation)). If you still hit this
+error after upgrading, the model is producing output that can't be salvaged.
+Try one of:
+
+- Override `commitSplit` to a stronger model (snippet above) — even the `cost`
+  floor is `gpt-4.1-mini`, but stepping up to `gpt-4.1` resolves most edge cases.
+- Reduce the staged set size — splits across 30+ files stress weaker models
+  more than 5–10-file splits.
+- Add `--additional` context to guide the grouping.

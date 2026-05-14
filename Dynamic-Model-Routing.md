@@ -12,6 +12,7 @@ It is enabled by setting `service.model` to `dynamic`.
     "dynamicModels": {
       "summarize": "gpt-4.1-nano",
       "commit": "gpt-4.1-mini",
+      "commitSplit": "gpt-4.1",
       "changelog": "gpt-4.1",
       "review": "gpt-4.1",
       "largeDiff": "gpt-4.1"
@@ -26,6 +27,7 @@ Supported task keys are:
 
 - `summarize`: routine diff compression.
 - `commit`: final commit message generation.
+- `commitSplit`: structured plan generation for [`coco commit split`](https://github.com/gfargo/coco/wiki/Commit-Split). Floored above `commit` (even in `cost` preference) because the split planner emits JSON with strict cross-group constraints (every staged file claimed exactly once, no duplicate file/hunk assignments, hunk-vs-file mode exclusivity) that weaker models routinely violate.
 - `changelog`: final changelog copy generation.
 - `review`: code review analysis.
 - `recap`: recap generation.
