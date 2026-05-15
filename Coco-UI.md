@@ -44,7 +44,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 
 ## Views
 
-`coco ui` has thirteen top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
+`coco ui` has fifteen top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
 
 | View | Chord | Start flag | Purpose |
 |------|-------|------------|---------|
@@ -56,7 +56,9 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Tags | `g t` | — | List tags. |
 | Stash | `g z` | — | List stashes; apply/drop via workflow keys. (`gs` is reserved for status, so stash uses `gz`.) |
 | Worktrees | `g w` | — | List linked worktrees with current/dirty markers; remove via `W`. |
-| Pull request | `g p` | — | Dedicated PR action panel: header, checks table, reviews summary, body preview. Action keys: `m` merge, `x` close, `a` approve, `R` request changes, `c` comment, `O` open in browser. |
+| Pull request | `g p` | — | Dedicated PR action panel for the **current branch**: header, checks table, reviews summary, body preview. Action keys: `m` merge, `x` close, `a` approve, `R` request changes, `c` comment, `O` open in browser. |
+| PR triage | `g P` | — | Multi-PR triage list with filter cycling and per-row actions. Distinct from `g p` (single, current branch); capital P targets the cursored PR by number. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
+| Issues | `g i` | — | Issue triage list with filter cycling and per-row actions: comment, label, assign, close, reopen. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
 | Conflicts | `g x` | — | Conflict resolution helper, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | — | Chronological recovery log — every HEAD movement (commit, checkout, merge, reset, …) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 | Bisect | `g B` | — | Bisect workflow surface. Shows the current candidate, the parsed decision log, and the action keys: `g` good / `b` bad / `s` skip / `x` reset. The title bar shows a `BISECTING` badge whenever a bisect is in progress. |
@@ -84,7 +86,7 @@ Diff any two refs (branches, tags, or commits) without leaving the workstation. 
 ```text
 g h  history    g c  compose    g b  branches    g t  tags     g w  worktrees
 g s  status     g d  diff       g z  stash       g p  PR       g x  conflicts
-                                g r  reflog      g B  bisect   <    back
+g i  issues     g P  PR triage  g r  reflog      g B  bisect   <    back
 ```
 
 Selection state per view is preserved across navigation, and a `›`-separated breadcrumb in the header shows your current path.

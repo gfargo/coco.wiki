@@ -6,8 +6,8 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 
 ## Mental model
 
-- **Views** are top-level destinations. There are thirteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `conflicts`, `reflog`, `bisect`, and `changelog`.
-- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g x`, `g r`, `g B`).
+- **Views** are top-level destinations. There are fifteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `pull-request-triage`, `issues`, `conflicts`, `reflog`, `bisect`, and `changelog`.
+- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
 - **The chrome adapts.** A `›`-separated breadcrumb in the header reflects the navigation stack; the footer's right-side global slot stays the same across views; help and palette read the active view to show the right scope.
@@ -24,7 +24,9 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Tags | `g t` | Tag list. |
 | Stash | `g z` | Stash list; apply/drop via workflow keys. *(`g s` is reserved for status, hence `g z`.)* |
 | Worktrees | `g w` | Linked worktrees with current/dirty markers; remove via `W`. |
-| Pull request | `g p` | Dedicated PR action panel for the current branch (header, checks, reviews, body) with `m` merge / `x` close / `a` approve / `R` request changes / `c` comment / `O` open in browser. |
+| Pull request | `g p` | Dedicated PR action panel for the **current branch** (header, checks, reviews, body) with `m` merge / `x` close / `a` approve / `R` request changes / `c` comment / `O` open in browser. |
+| PR triage | `g P` | Multi-PR triage list with filter cycling and per-row actions. Capital P disambiguates from `g p` (single, current-branch panel). See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
+| Issues | `g i` | Issue triage list with filter cycling and per-row actions: comment, label, assign, close, reopen. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
 | Conflicts | `g x` | Conflict resolution helper view, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | Chronological recovery log — every HEAD movement (commit / checkout / merge / reset / etc.) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 | Bisect | `g B` | Bisect workflow surface (#784). Capital B disambiguates from `g b` (branches). Shows the current candidate, the parsed decision log, and the four action keys: `g` good / `b` bad / `s` skip / `x` reset. |

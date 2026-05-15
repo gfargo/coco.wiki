@@ -366,6 +366,79 @@ Common keys:
 
 See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstation guide and [Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI) for the history-specific guide.
 
+## `coco issues`
+
+List GitHub issues for the current repository — formatted table to stdout by default, with optional JSON output for scripting.
+
+Requires the [`gh` CLI](https://cli.github.com/) installed and authenticated.
+
+```bash
+# Open issues in the current repo
+coco issues
+
+# Filter by state
+coco issues --state closed
+coco issues --state all
+
+# Filter by assignee / author
+coco issues --assignee @me      # or --mine for shorthand
+coco issues --author gfargo
+
+# Filter by labels (comma-separated for AND)
+coco issues --label bug,critical
+
+# Free-form GitHub search syntax
+coco issues --search "auth flow"
+
+# Tune the page size
+coco issues --limit 50
+
+# Machine-readable output
+coco issues --json | jq '.[] | .title'
+```
+
+### Cache control
+
+`coco issues` writes results to `~/.cache/coco/github/` (or `$XDG_CACHE_HOME/coco/github/`) with a 5-minute TTL. Triage tends to be bursty, so the cache pays for itself quickly.
+
+```bash
+# Force a fresh gh call (writes through to cache)
+coco issues --refresh
+
+# Skip the cache entirely (no read, no write)
+coco issues --no-cache
+
+# Clear the entire triage cache directory
+coco cache clear-github
+```
+
+The repo header tag reads `cached Ns ago` on cache hits so you can always tell when a list is fresh vs warm.
+
+## `coco prs`
+
+List GitHub pull requests for the current repository. Same shape as `coco issues`, with PR-specific filter knobs.
+
+```bash
+# Open PRs (default)
+coco prs
+
+# State (PRs have a merged variant distinct from closed)
+coco prs --state merged
+coco prs --state all
+
+# Targeting
+coco prs --draft
+coco prs --mine                 # = --author @me
+coco prs --base main            # PRs targeting `main`
+coco prs --head feature/auth    # PRs from `feature/auth`
+
+# Cache flags work identically to `coco issues`
+coco prs --refresh
+coco prs --no-cache
+```
+
+Both commands are companion CLI entrypoints to the `g i` and `g P` triage chords inside `coco ui`. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage) for the full action key reference, filter preset cycling, and inspector hydration details.
+
 ## `coco init`
 
 Interactive setup wizard for configuring coco.

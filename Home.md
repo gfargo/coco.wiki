@@ -51,11 +51,18 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 
 **[🖥️ Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI)**
 - Use `coco ui` as a GitKraken-style terminal Git workstation
-- Twelve top-level views (history, status, diff, compose, branches, tags, stash, worktrees, pull-request, conflicts, reflog, bisect, changelog) with chord-driven navigation
+- Fifteen top-level views (history, status, diff, compose, branches, tags, stash, worktrees, pull-request, pull-request-triage, issues, conflicts, reflog, bisect, changelog) with chord-driven navigation
 - Stage files/hunks, compose commits, request explicit AI drafts after confirmation
 - One-keystroke workflows: `S` split staged changes, `L` generate a changelog, `C` create a PR seeded from changelog, `E` open the commit draft in `$EDITOR`
 - Just-landed commits get a `▎` marker for ~5s after apply so you can see what an operation just created
 - Keep `coco log -i` as a supported alias into history mode
+
+**[🐙 Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage)**
+- `coco issues` and `coco prs` print formatted GitHub lists to stdout — composable with `grep`, `jq`, and other pipeline tools
+- `g i` and `g P` open list-on-left / inspector-on-right triage surfaces inside `coco ui`
+- Per-row action keys: comment, label, assign, merge, approve, request changes, close, reopen — all destructive verbs gated through y-confirm
+- Canned filter presets cycle with `f`: open / closed / mine / assigned / draft / merged
+- Debounced per-cursor-rest hydration brings in body, comments, reviews, and status checks without spamming `gh`
 
 **[🧭 TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation)**
 - Source of truth for the chord set (`g h/s/d/c/b/t/z`), the navigation stack, and back (`<` / `Esc`)
@@ -89,7 +96,7 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 
 **[📋 Command Reference](https://github.com/gfargo/coco/wiki/Command-Reference)**
 - Complete reference for all commands and flags
-- Includes `commit`, `commit split`, `changelog`, `recap`, `review`, `log`, `ui`, and `init`
+- Includes `commit`, `commit split`, `changelog`, `recap`, `review`, `log`, `ui`, `issues`, `prs`, and `init`
 - Common workflows and output mode examples
 
 **[🌐 Using OpenRouter](https://github.com/gfargo/coco/wiki/Using-OpenRouter)**
