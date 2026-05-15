@@ -126,6 +126,46 @@ You can override individual semantic color tokens:
 
 `NO_COLOR=1` is respected and forces a readable monochrome theme. Dumb or legacy terminals use the ASCII-compatible border path.
 
+## Date Bucketing
+
+The history view groups adjacent commits under section headers based on when they landed:
+
+```
+── Today ──────────────────────────────
+●  64e1757  feat(search): trigram-based subject filter
+│
+●  817dc35  fix(payments): handle 3D-secure redirect
+│
+── Yesterday ──────────────────────────
+●  a01b22c  chore(deps): bump simple-git to 4.x
+│
+── April 2026 ──────────────────────────
+●  fa10b4c  refactor(api): centralise error shapes
+```
+
+Buckets, from most recent to oldest:
+
+| Bucket               | Range                                              |
+| -------------------- | -------------------------------------------------- |
+| Today                | Same UTC day                                       |
+| Yesterday            | 1 day ago                                          |
+| This week            | 2–6 days ago                                       |
+| Last week            | 7–13 days ago                                      |
+| Earlier this month   | Same calendar month, > 13 days ago                 |
+| _Month YYYY_         | Older calendar months (one bucket per month)       |
+
+Bucketing is on by default and replaces the per-row date column. The freed cells go to the commit subject so long messages truncate less aggressively. To opt out and get the per-row date column back, set:
+
+```json
+{
+  "logTui": {
+    "dateBucketing": false
+  }
+}
+```
+
+Bucketing automatically suppresses itself while a search filter (`/`) is active — filtered results aren't chronological, so the divider invariant would break and read as noise. The per-row date column comes back for the duration of the filter.
+
 ## Automation-Safe Output
 
 Use the non-interactive modes for scripts:

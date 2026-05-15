@@ -83,6 +83,7 @@ The `logTui` object configures the full-screen `coco log -i` experience.
 | `logTui.theme.ascii` | `boolean` | auto-detected | Force ASCII-compatible borders |
 | `logTui.theme.colors` | `object` | preset values | Semantic color token overrides |
 | `logTui.idleTips` | `boolean` | `false` | Rotate short usage tips through the status line after ~10s of idle. Off by default so the status line stays quiet for users who prefer minimal chrome; flip on if you're new to the chord model and want the prompts. |
+| `logTui.dateBucketing` | `boolean` | `true` | Group adjacent commits in the history view under shared section headers (`── Today ──`, `── Yesterday ──`, `── April 2026 ──`) and drop the per-row date column. On by default — gives stronger temporal orientation at a glance and frees cells for the commit subject. Set to `false` for the legacy per-row date column. Bucketing always suppresses itself while a search filter is active (results aren't chronological), regardless of this setting. |
 
 Example:
 
@@ -97,7 +98,9 @@ Example:
         "focusBorder": "#89dceb",
         "selection": "#45475a"
       }
-    }
+    },
+    "idleTips": true,
+    "dateBucketing": true
   }
 }
 ```
