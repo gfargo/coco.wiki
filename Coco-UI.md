@@ -44,7 +44,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 
 ## Views
 
-`coco ui` has fifteen top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
+`coco ui` has sixteen top-level views. Each is a first-class destination — reachable from any other view through the navigation stack.
 
 | View | Chord | Start flag | Purpose |
 |------|-------|------------|---------|
@@ -62,11 +62,25 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Conflicts | `g x` | — | Conflict resolution helper, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | — | Chronological recovery log — every HEAD movement (commit, checkout, merge, reset, …) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 | Bisect | `g B` | — | Bisect workflow surface. Shows the current candidate, the parsed decision log, and the action keys: `g` good / `b` bad / `s` skip / `x` reset. The title bar shows a `BISECTING` badge whenever a bisect is in progress. |
+| Submodules | `g M` | — | Registered submodules with name, pinned sha, tracking branch, and clean/modified/uninitialized/conflicted state. `Enter` drills into the cursored submodule (see _Submodule navigation_ below). Capital M disambiguates from `g m` which is the compare-base mark. |
 | Changelog | `L` | — | Full-screen AI-generated changelog for the current branch. Reached via `L` from history or branches (not a `g`-chord). Per-branch cache; `r` regenerates, `y` yanks, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with the content. |
 
 The `--view` flag accepts `history`, `status`, or `diff` for the historical command-line surface. The other views are reached interactively via chords or by pressing `Enter` on a contextual selection.
 
 History mode starts in compact graph mode. Press `\` to toggle to full graph mode when you want higher topology fidelity — pattern junctions (`├╮` / `├╯`), per-lane coloring, distinct merge / HEAD glyphs (`◆` / `◉`), and graph continuation rows.
+
+## Submodule navigation
+
+`coco ui` treats every nested submodule as a first-class repository. Pressing `Enter` on a submodule drills into it — `git`, history, branches, status, diff, and every other view re-scope to the submodule's working directory, as if you had run `coco ui` from inside it. Pressing `Esc` or `<` pops back to the parent.
+
+Two entry points:
+
+- **Submodules view** (`g M`). Cursor a row, press `Enter`. The frame opens on the submodule's history view.
+- **Commit diff** (any commit that touches a submodule). Open the diff, cursor onto the submodule's file row, press `Enter`. The frame opens with the `(oldPin, newPin)` range captured from the diff — useful for seeing exactly what changed between two pinned commits.
+
+Once inside, the breadcrumb in the title bar shows where you are (`coco › vendor/lib   ← esc`). Selection state per view is preserved; popping back lands the cursor exactly where you left it on the parent. Drill-ins can stack — `coco › vendor/lib › vendor/lib/inner   ← esc` works the same way, with each `Esc` walking back one level.
+
+The drill-in is read-only by design. Stage / commit / push workflows still run against the parent until [follow-up work on per-frame mutation](https://github.com/gfargo/coco/issues/931) lands.
 
 ## Compare two refs
 
@@ -84,9 +98,10 @@ Diff any two refs (branches, tags, or commits) without leaving the workstation. 
 `coco ui` shares a chord-driven navigation model with `coco log -i`. Press `g` and then a second key to jump anywhere; `<` or `Esc` pops the navigation stack to where you came from.
 
 ```text
-g h  history    g c  compose    g b  branches    g t  tags     g w  worktrees
-g s  status     g d  diff       g z  stash       g p  PR       g x  conflicts
-g i  issues     g P  PR triage  g r  reflog      g B  bisect   <    back
+g h  history    g c  compose    g b  branches    g t  tags        g w  worktrees
+g s  status     g d  diff       g z  stash       g p  PR          g x  conflicts
+g i  issues     g P  PR triage  g r  reflog      g B  bisect      g M  submodules
+<    back       esc back
 ```
 
 Selection state per view is preserved across navigation, and a `›`-separated breadcrumb in the header shows your current path.

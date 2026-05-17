@@ -6,9 +6,10 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 
 ## Mental model
 
-- **Views** are top-level destinations. There are fifteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `pull-request-triage`, `issues`, `conflicts`, `reflog`, `bisect`, and `changelog`.
-- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`).
+- **Views** are top-level destinations. There are sixteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `pull-request-triage`, `issues`, `conflicts`, `reflog`, `bisect`, `submodules`, and `changelog`.
+- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`, `g M`).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
+- **The repo stack** (#931) nests the navigation stack one level deeper. Drilling into a submodule pushes a frame; every view inside that frame is scoped to the submodule's working directory, as if you had launched `coco ui` from there. Esc / `<` pops the frame when you're at the root of its view stack — and the header shows a `coco › vendor/lib   ← esc` breadcrumb so the level you're on is always visible.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
 - **The chrome adapts.** A `›`-separated breadcrumb in the header reflects the navigation stack; the footer's right-side global slot stays the same across views; help and palette read the active view to show the right scope.
 
@@ -30,6 +31,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Conflicts | `g x` | Conflict resolution helper view, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | Chronological recovery log — every HEAD movement (commit / checkout / merge / reset / etc.) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash. |
 | Bisect | `g B` | Bisect workflow surface (#784). Capital B disambiguates from `g b` (branches). Shows the current candidate, the parsed decision log, and the four action keys: `g` good / `b` bad / `s` skip / `x` reset. |
+| Submodules | `g M` | Registered submodules (#932) with name, pinned sha, tracking branch, and clean/modified/uninitialized/conflicted state. `Enter` drills into the cursored submodule. Capital M disambiguates from `g m` (compare-base mark). |
 | Changelog | `L` | Full-screen AI-generated changelog for the current branch (#914). Reached via `L` from history or branches rather than a `g`-prefixed chord. Per-branch cache; `r` regenerates, `y` yanks, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with the content. |
 
 `g g` is a separate chord that jumps to the **first commit** in the active history list — it pre-dates the view chords. `g H` (uppercase) on a diff view applies the cursored hunk to the index (companion to bare `H` which applies to the worktree). `g T` (uppercase) on the history view opens a new-tag prompt rooted at the cursored commit.
@@ -52,7 +54,7 @@ A few uppercase keys kick off workflows that span multiple views. These aren't c
 
 | Key | Action |
 |-----|--------|
-| `<` | Pop the navigation stack |
+| `<` | Pop the navigation stack — and once that's drained inside a nested submodule frame (#931), pop the repo frame itself |
 | `Esc` | Same as `<` when in a normal view; also closes filter/help/palette/confirmation modes |
 
 The stack always has at least one frame (the root view), so pressing `<` from the root is a no-op rather than an exit. Use `q` or `Ctrl+C` to quit.
@@ -66,6 +68,8 @@ Some keys perform navigation based on what's selected:
 | `Enter` on a commit (history view) | Push diff scoped to that commit. The diff view inherits the selection so `<` returns to the same row. |
 | `Enter` on a file (status view) | Push diff scoped to that file. `<` returns to status. |
 | `Enter` on a reflog row | Push diff scoped to that entry's hash (#781). |
+| `Enter` on a submodule row (submodules view, `g M`) | Drill into the submodule — every view re-scopes to the submodule's working directory (#931). |
+| `Enter` on a submodule file (commit diff view) | Drill into the submodule with the diff's `(oldPin, newPin)` range captured as the entry hint (#931). |
 | `e` from status or diff | Push compose and start editing. From inside compose, `e` toggles edit mode without re-pushing. |
 | `c` from status or diff | Push compose and run `createManualCommit` — the result (success or hook output) lands in compose so you can see it. |
 
@@ -112,6 +116,29 @@ Bisect support pairs the `g B` view with a top-bar **BISECTING** badge so you ca
 Inside the bisect view, `g` and `b` bypass the chord prefix — pressing `g` marks good rather than entering chord mode. The path back out is `<` / `Esc` (never a chord). Outside the view, `g`/`b`/`s`/`x` keep their existing semantics.
 
 The status line surfaces git's own *"Bisecting: N revisions left to test after this (roughly K steps)"* line after each decision so you always know how far you have to go.
+
+### Submodule drill-in (#931)
+
+Drilling into a submodule pushes a **repo frame** that re-scopes every view — history, branches, status, diff, even the inspector — to the submodule's working directory. It's the mental equivalent of running `coco ui` from inside the submodule, but without leaving the parent session.
+
+| Trigger | Effect |
+|---------|--------|
+| `Enter` on a submodule row (submodules view, `g M`) | Push a frame against that submodule. Lands on its history view. |
+| `Enter` on a submodule file in a commit diff | Push a frame with the diff's `(oldPin, newPin)` range captured. Useful for seeing what changed between the two pinned commits. |
+| `Esc` / `<` at the root of a frame's view stack | Pop the frame. Returns the user to the parent's exact view position (selected commit, filter, etc.). |
+| `Esc` / `<` deeper in a frame's view stack | Pop a view first (drains the frame's own view stack), then pop the frame on the next press. |
+
+The header shows a breadcrumb whenever you're inside a frame:
+
+```
+coco › vendor/lib   ← esc
+```
+
+Frames stack. Drilling further (a submodule of the submodule) produces `coco › vendor/lib › vendor/lib/inner   ← esc`, and each `Esc` walks back one level.
+
+Cached state survives the round trip — pop back to the parent and you land on the same row, with the same filter, with cached context (no refetch flicker).
+
+Mutations (`stage`, `commit`, `checkout`, …) inside a nested frame run against the **submodule's** working tree, since the active frame's `SimpleGit` instance is bound to its workdir. Two known polish items are tracked as follow-ups to [#931](https://github.com/gfargo/coco/issues/931): per-frame sidebar tab / sort mode persistence (today these carry over root → submodule), and frame-tagging on in-flight refreshes (rare race where a parent refresh that's mid-await when a push fires writes to the submodule frame).
 
 ## Command palette (`:`)
 
