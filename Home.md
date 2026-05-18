@@ -92,6 +92,12 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Keep the wiki as the canonical documentation source
 - Use repository docs only as temporary planning or migration material
 
+**[🧪 Testing Scenarios](https://github.com/gfargo/coco/wiki/Testing-Scenarios)**
+- 19 named git states (merge conflicts, diverged branches, mid-bisect, multi-remote forks, …) for manual TUI testing and integration tests
+- `npm run scenario create <name> -- --run-ui` is the tightest dev loop for trying workstation changes against tricky shapes
+- Replace inline `tempGitRepo` setup with `spinUpScenario('feature-pr-ready')` in jest tests
+- Built on the published [`@gfargo/git-scenarios`](https://github.com/gfargo/git-scenarios) package
+
 ## 📚 Reference
 
 **[📋 Command Reference](https://github.com/gfargo/coco/wiki/Command-Reference)**
