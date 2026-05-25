@@ -174,13 +174,39 @@ floor — see [dynamic model routing](https://github.com/gfargo/coco/wiki/Dynami
 
 **"Failed to produce a valid commit-split plan after 3 attempts"**
 
-The plan generator runs six rescue passes before falling back to retries (see
-[Resilient Plan Validation](#resilient-plan-validation)). If you still hit this
-error after upgrading, the model is producing output that can't be salvaged.
-Try one of:
+You'll only see this error message if you set `--strict-split` (or `strictSplit: true` in config). The default behaviour since 0.54.0 is the single-commit fallback described below.
 
-- Override `commitSplit` to a stronger model (snippet above) — even the `cost`
-  floor is `gpt-4.1-mini`, but stepping up to `gpt-4.1` resolves most edge cases.
-- Reduce the staged set size — splits across 30+ files stress weaker models
-  more than 5–10-file splits.
+### Single-commit fallback (default since 0.54.0)
+
+When the plan generator exhausts its retry budget with an invalid plan (duplicate files, mixed file/hunk modes, unknown files that the six rescue passes can't recover from), Coco no longer throws. It returns a single-group fallback that combines every staged file into one `chore: combined commit`. This is the default since 0.54.0 (#1005); it stops weaker models from stranding users with a staged worktree and no commit.
+
+The fallback is surfaced unmistakably so you don't mistake it for a real LLM split:
+
+- **CLI plan output** (`coco commit --split --plan`) includes the validator reason in the rationale: `Fallback plan — LLM could not produce a valid multi-group split. Reason: unknown files: ghost.ts`.
+- **Workstation status line** announces it at both plan-ready ("Split planner exhausted retries, showing single-commit fallback…") and apply-success ("Split planner fallback applied (combined commit) …"). The status kind shifts from `success` to `info` so the visual treatment matches the degraded outcome.
+- **Re-roll path** stays available: press `r` in the workstation overlay to re-run the planner. A different model — or just a different roll on the same model — often recovers.
+
+### Opting out of the fallback
+
+For CI gates or scripts that need to fail loudly on broken model output, pass `--strict-split` (or set `strictSplit: true` in your config):
+
+```bash
+coco commit --split --strict-split --plan
+```
+
+```json
+{
+  "strictSplit": true
+}
+```
+
+With strict mode on, the planner throws as it did pre-0.54.0 instead of degrading. This is the right setting for automation that can't safely fall back to a combined commit.
+
+### Recovering when the fallback isn't what you wanted
+
+If the fallback fired and you don't want the single combined commit:
+
+- Press `r` in the workstation to re-roll the planner (free retry, no restage needed).
+- Override `commitSplit` to a stronger model (snippet above) — even the `cost` floor is `gpt-4.1-mini`, but stepping up to `gpt-4.1` resolves most edge cases.
+- Reduce the staged set size — splits across 30+ files stress weaker models more than 5–10-file splits.
 - Add `--additional` context to guide the grouping.

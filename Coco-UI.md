@@ -147,10 +147,34 @@ Status and diff views show a commit box in the right dock.
 | `Esc` | Leave edit mode. |
 | `c` | Commit staged changes with the current draft. |
 | `I` | Ask for an AI commit draft after explicit confirmation. |
+| `Esc` (while drafting) | Cancel the in-flight AI draft. Hard cancel via `AbortController` — the LLM request tears down, the spinner stops, the status line reads "AI draft cancelled." Works from any view (not just compose) while the draft is loading. |
+| `R` | Accept a pending AI draft when one is staged (see below). |
 
 Manual commits require staged changes and a non-empty summary. Hook failures are shown in the TUI status/commit feedback instead of breaking terminal state.
 
 AI drafts are opt-in. Pressing `I` shows a confirmation panel with an estimated token impact before Coco calls a provider. Confirmed AI drafts populate editable summary/body fields; they do not commit automatically.
+
+### Live streaming preview (opt-in)
+
+When `service.streaming.enabled: true` is set in `.coco.config.json`, the AI draft renders a live preview pane below the loader as the model generates. Content builds up character-by-character so you can read the draft forming instead of staring at an opaque spinner. The final draft still goes through the same schema validator and commitlint retry as the non-streaming path; streaming is preview-only.
+
+```json
+{
+  "service": {
+    "streaming": { "enabled": true }
+  }
+}
+```
+
+Default is `false`. Some providers stream poorly (one-shot blob disguised as a stream) and the preview just blinks in those cases.
+
+### Pending AI draft confirmation
+
+When you've already typed content in the summary or body and then fire `I`, the AI draft does **not** silently replace your typing. It stages in `pendingAiDraft` and the compose surface shows a message:
+
+> AI draft ready. Press `R` to replace your text, or `Esc` to keep what you have.
+
+Press `R` to swap the AI draft in (your typing is lost). Press `Esc` to dismiss the AI draft (your typing is preserved). The empty-fields case still replaces directly as before — no extra step when there's nothing to lose.
 
 ## Surface keybindings
 

@@ -46,7 +46,7 @@ A few uppercase keys kick off workflows that span multiple views. These aren't c
 | `L` | history / branches | **Generate a changelog** for the current branch in a full-screen surface. Per-branch cache; `r` regenerates, `y` yanks to clipboard, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with this content. |
 | `S` | compose | **Split the staged set into multiple commits**. Opens an overlay with the LLM-generated plan. `y` apply / `r` regenerate / `<` cancel. |
 | `E` | compose / status / diff | **Open the current commit draft in `$EDITOR`**. Round-trips through a temp file; on save the content is re-split into summary + body. Companion to lowercase `e` (inline edit). |
-| `I` | compose / status / diff | Generate an AI commit draft from the staged set. |
+| `I` | compose / status / diff | Generate an AI commit draft from the staged set. Press `Esc` while the draft is loading to cancel; press `R` afterwards to accept a pending draft when one is staged over user-typed content. See [Coco UI → Compose surface](https://github.com/gfargo/coco/wiki/Coco-UI#manual--ai-commit-flow) for the streaming preview and pending-draft details. |
 | `B` | history (on a commit) | **Create a branch** rooted at the cursored commit (`git switch -c`). |
 | `+` | branches view / sidebar branches tab | **Create a branch** from HEAD (`git switch -c`). |
 
