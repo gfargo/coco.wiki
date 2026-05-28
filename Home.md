@@ -57,6 +57,14 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Just-landed commits get a `▎` marker for ~5s after apply so you can see what an operation just created
 - Keep `coco log -i` as a supported alias into history mode
 
+**[🗂️ Coco Workspace](https://github.com/gfargo/coco/wiki/Workspace)**
+- `coco workspace` (alias `coco ws`) — multi-repo overview TUI for the day's wide context across 3–10 active repos
+- Discovers every git working tree under `workspace.roots`; per-row branch / dirty / ahead-behind / last-commit / open-PR data
+- Tab-filtered (All / Dirty / Behind / PRs), sortable by recency / name / dirtiness, free-text filter on top
+- `enter` drills into the cursored repo as a full `coco ui` session; quitting `ui` returns to the workspace with the cursor anchored back on the same repo
+- `a` adds a repo by path with fuzzy tab-completion; `R` refreshes just the cursored row (vs `r` for the whole workspace)
+- Per-row spinners while `gh pr list` is in flight; rail-collapses the sidebar on narrow terminals
+
 **[🐙 Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage)**
 - `coco issues` and `coco prs` print formatted GitHub lists to stdout — composable with `grep`, `jq`, and other pipeline tools
 - `g i` and `g P` open list-on-left / inspector-on-right triage surfaces inside `coco ui`
