@@ -208,7 +208,7 @@ The breadcrumb is purely informational — there's no clickable navigation throu
 
 ## Themes and accessibility
 
-- Four theme presets: `default`, `monochrome`, `catppuccin`, `gruvbox`. Set via `--theme <preset>` or `logTui.theme.preset` in `.coco.config.json`.
+- 49 built-in color themes / 50 selectable presets (17 light) — `default`, `monochrome`, `catppuccin`, `gruvbox`, `dracula`, `nord`, `tokyo-night`, and many more ([full gallery](https://coco.griffen.codes/docs/themes)). Set via `--theme <preset>` or `logTui.theme.preset` in `.coco.config.json`. `NO_COLOR=1` honored; `monochrome` for grayscale. The active/selected row renders readably on every theme (light + dark, truecolor + downgraded).
 - `NO_COLOR=1` is honored end-to-end. Borders fall back to the terminal default and color emphasis is dropped without changing layout.
 - The chrome uses a small set of unicode glyphs (`›`, `↑/↓`, `·`); layout is ASCII-only so a missing glyph never breaks columns.
 - Empty / loading copy is unified across views and points users at the next sensible action — no blank screens.

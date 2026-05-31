@@ -268,7 +268,7 @@ coco ui --theme catppuccin
 
 `coco ui` supports:
 
-- seven top-level views — history, status, diff, compose, branches, tags, stash — reachable from any other view via `g`-prefixed chords (`g h`/`g s`/`g d`/`g c`/`g b`/`g t`/`g z`),
+- sixteen top-level views — history, status, diff, compose, branches, tags, stash, worktrees, pull-request, PR triage, issues, conflicts, reflog, bisect, submodules, and changelog — reachable from any other view via `g`-prefixed chords (`g h`/`g s`/`g d`/`g c`/`g b`/`g t`/`g z`, and so on),
 - a navigation stack with `<` / `Esc` to pop back, plus a `›`-separated breadcrumb in the header,
 - file-level and hunk-level stage/unstage with confirmation-gated revert,
 - commit compose as a top-level view with editable summary/body, hook feedback, and explicit AI commit draft generation,

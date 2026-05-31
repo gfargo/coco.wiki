@@ -51,7 +51,7 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 
 **[🖥️ Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI)**
 - Use `coco ui` as a GitKraken-style terminal Git workstation
-- Fifteen top-level views (history, status, diff, compose, branches, tags, stash, worktrees, pull-request, pull-request-triage, issues, conflicts, reflog, bisect, changelog) with chord-driven navigation
+- Sixteen top-level views (history, status, diff, compose, branches, tags, stash, worktrees, pull-request, pull-request-triage, issues, conflicts, reflog, bisect, submodules, changelog) with chord-driven navigation
 - Stage files/hunks, compose commits, request explicit AI drafts after confirmation
 - One-keystroke workflows: `S` split staged changes, `L` generate a changelog, `C` create a PR seeded from changelog, `E` open the commit draft in `$EDITOR`
 - Just-landed commits get a `▎` marker for ~5s after apply so you can see what an operation just created
@@ -76,7 +76,7 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Source of truth for the chord set (`g h/s/d/c/b/t/z`), the navigation stack, and back (`<` / `Esc`)
 - Interactive command palette (`:`) with fuzzy filter and recently-used at the top
 - `/` global search across history, branches, tags, and stash; help overlay grouped by scope
-- Theming presets, `NO_COLOR` support, accessibility expectations
+- 49 built-in color themes / 50 presets (17 light) with readable selected rows on every theme, `NO_COLOR` support, accessibility expectations
 
 **[📜 Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI)**
 - History-focused guide for `coco log -i` and `coco ui --view history`

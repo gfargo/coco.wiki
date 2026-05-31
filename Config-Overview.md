@@ -78,7 +78,7 @@ The `logTui` object configures the full-screen `coco log -i` experience.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `logTui.theme.preset` | `"default"` \| `"monochrome"` \| `"catppuccin"` \| `"gruvbox"` | `"default"` | Theme preset for the interactive log TUI |
+| `logTui.theme.preset` | one of 50 presets (49 color themes + `"default"`, 17 light) — e.g. `"catppuccin"`, `"gruvbox"`, `"dracula"`, `"nord"`, `"tokyo-night"`, `"monochrome"` ([full list](https://coco.griffen.codes/docs/themes)) | `"default"` | Theme preset shared by the interactive log TUI (`coco log -i`) and the `coco ui` workstation. The `--theme <preset>` flag overrides it. |
 | `logTui.theme.borderStyle` | `"round"` \| `"single"` \| `"classic"` | `"round"` | Panel border style, with `classic` used for ASCII-friendly terminals |
 | `logTui.theme.ascii` | `boolean` | auto-detected | Force ASCII-compatible borders |
 | `logTui.theme.colors` | `object` | preset values | Semantic color token overrides |
