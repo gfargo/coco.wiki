@@ -152,16 +152,16 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 ### Essential Commands
 ```bash
 # Interactive commit (recommended)
-coco -i
+coco commit -i
 
 # Conventional commits format
-coco --conventional
+coco commit --conventional
 
 # Add context for complex changes
-coco -a "Resolves login timeout issue"
+coco commit -a "Resolves login timeout issue"
 
 # Include ticket from branch name
-coco --append-ticket
+coco commit --append-ticket
 
 # Generate changelog
 coco changelog
@@ -192,11 +192,11 @@ coco init --scope global
 ```bash
 # Daily development
 git add .
-coco -i
+coco commit -i
 
 # Team workflow with validation
 git add .
-coco --conventional -i
+coco commit --conventional -i
 
 # Release workflow
 coco changelog --since-last-tag

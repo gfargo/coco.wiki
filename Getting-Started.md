@@ -120,31 +120,55 @@ git add .
 
 ```bash
 # Generate commit message (stdout mode)
-coco
+coco commit
 
 # Or use interactive mode for review/editing
-coco -i
+coco commit -i
 
 # Or force conventional commits format
-coco --conventional
+coco commit --conventional
 ```
+
+> **Heads up (0.57.0+):** bare `coco` (no subcommand) is now a smart entry point — in a configured git repo it opens the `coco ui` workstation, not a commit. Always use `coco commit` for commit messages. See [Smart default routing](#smart-default-routing) below.
 
 ### Step 3: Review and Commit
 
 **Stdout Mode (Default):**
 ```bash
 # Copy the generated message and commit manually
-git commit -m "$(coco)"
+git commit -m "$(coco commit)"
 
 # Or pipe directly
-coco | git commit -F -
+coco commit | git commit -F -
 ```
 
 **Interactive Mode:**
 ```bash
 # Review, edit, and commit in one step
-coco -i
+coco commit -i
 ```
+
+## Smart default routing
+
+As of **0.57.0**, running `coco` with no subcommand is a smart entry point — it looks at your environment and sends you to the right place instead of always running a commit:
+
+| Situation | Where you land |
+|-----------|----------------|
+| No coco config yet (fresh install) | `coco init` — the setup wizard |
+| Configured **and** inside a git repo | `coco ui` — the full workstation |
+| Configured but **not** in a git repo | `coco workspace` — the multi-repo view |
+
+This mirrors how lazygit, tig, and gitui behave (bare invocation opens the UI), and it means a fresh install no longer drops you straight into an API-key error.
+
+To generate a commit message, call the subcommand explicitly:
+
+```bash
+coco commit              # stdout mode
+coco commit -i           # interactive review/edit
+coco commit --conventional
+```
+
+**Scripts and aliases are safe:** `coco commit` is unchanged. If you specifically want the old "bare `coco` = commit" behavior, pass `--commit` or set `COCO_DEFAULT=commit` in your environment.
 
 ## Common Workflows
 
@@ -158,17 +182,17 @@ coco -i
 git add .
 
 # 3. Generate and commit
-coco -i  # Interactive mode for review
+coco commit -i  # Interactive mode for review
 
 # Or for quick commits
-git commit -m "$(coco)"
+git commit -m "$(coco commit)"
 ```
 
 ### Conventional Commits Workflow
 
 ```bash
 # Enable conventional commits
-coco --conventional
+coco commit --conventional
 
 # Or set in config for always-on
 {
@@ -198,19 +222,19 @@ git commit -m "feat: add coco configuration for team"
 
 ```bash
 # Basic commit generation
-coco
+coco commit
 
 # Interactive mode (recommended)
-coco -i, --interactive
+coco commit -i, --interactive
 
 # Conventional commits format
-coco -c, --conventional
+coco commit -c, --conventional
 
 # Add extra context
-coco -a "Fixes login bug" --additional "Fixes login bug"
+coco commit -a "Fixes login bug" --additional "Fixes login bug"
 
 # Include commit history for context
-coco -p 3 --with-previous-commits 3
+coco commit -p 3 --with-previous-commits 3
 ```
 
 ### Other Commands
@@ -304,20 +328,20 @@ git add .
 git add file1.js file2.js
 
 # Then generate commit
-coco
+coco commit
 ```
 
 ### "Commit Message Too Generic"
 
 ```bash
 # Add more context
-coco --additional "Resolves issue with user login timeout"
+coco commit --additional "Resolves issue with user login timeout"
 
 # Include previous commits for context
-coco --with-previous-commits 2
+coco commit --with-previous-commits 2
 
 # Use interactive mode to edit
-coco -i
+coco commit -i
 ```
 
 ### "pnpm Compatibility Issues"
@@ -327,7 +351,7 @@ coco -i
 pnpm add -D @commitlint/config-conventional@latest @commitlint/cli@latest
 
 # Or disable commitlint validation temporarily
-coco --no-conventional
+coco commit --no-conventional
 ```
 
 ## Next Steps
@@ -371,7 +395,7 @@ coco --no-conventional
 
 ```bash
 # Enable verbose output for debugging
-coco --verbose commit
+coco commit --verbose
 
 # Check current configuration
 coco init --scope project

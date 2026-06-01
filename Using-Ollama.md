@@ -411,7 +411,7 @@ ollama run qwen2.5-coder:7b "Write a commit message for adding authentication"
 journalctl -u ollama -f
 
 # Verbose coco output
-coco --verbose commit
+coco commit --verbose
 ```
 
 ## Best Practices

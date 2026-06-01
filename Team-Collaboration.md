@@ -188,7 +188,7 @@ fix/PROJ-456-login-timeout
 hotfix/critical-security-patch
 
 # Coco will automatically extract ticket IDs
-coco --append-ticket  # Adds "Part of **PROJ-123**"
+coco commit --append-ticket  # Adds "Part of **PROJ-123**"
 ```
 
 ### File Ignoring Standards
@@ -498,7 +498,7 @@ npm install
 coco init --scope project
 
 # Test configuration
-coco --verbose commit
+coco commit --verbose
 ```
 
 **3. Verification:**
@@ -508,7 +508,7 @@ echo "// Test change" >> README.md
 git add README.md
 
 # Generate test commit
-coco -i
+coco commit -i
 
 # Should generate conventional commit format
 ```
@@ -518,10 +518,10 @@ coco -i
 **Quick Reference Card:**
 ```bash
 # Essential commands for new team members
-coco -i                    # Interactive commit (recommended)
-coco --conventional        # Force conventional format
-coco -a "context"          # Add extra context
-coco --append-ticket       # Include ticket from branch name
+coco commit -i                    # Interactive commit (recommended)
+coco commit --conventional        # Force conventional format
+coco commit -a "context"          # Add extra context
+coco commit --append-ticket       # Include ticket from branch name
 coco recap --yesterday     # Summarize recent work
 ```
 

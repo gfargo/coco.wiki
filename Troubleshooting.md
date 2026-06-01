@@ -9,7 +9,7 @@ Before diving into specific issues, try these diagnostic commands:
 coco --version
 
 # Verbose output shows detailed processing
-coco --verbose commit
+coco commit --verbose
 
 # Validate current configuration
 coco init --scope project
@@ -242,7 +242,7 @@ git commit -m "WIP: temporary commit"
 pnpm add -D @commitlint/config-conventional@latest @commitlint/cli@latest
 
 # Or disable commitlint validation temporarily
-coco --no-conventional
+coco commit --no-conventional
 
 # Or use npm/yarn instead for coco
 npm install -g git-coco
@@ -287,10 +287,10 @@ echo "feat: test message" | npx commitlint
 npm install --save-dev @commitlint/config-conventional@latest @commitlint/cli@latest
 
 # Disable validation temporarily
-coco --no-conventional
+coco commit --no-conventional
 
 # Use interactive mode to edit message
-coco -i
+coco commit -i
 ```
 
 ### "Invalid Conventional Commit Format"
@@ -301,7 +301,7 @@ coco -i
 
 ```bash
 # Enable conventional commits mode
-coco --conventional
+coco commit --conventional
 
 # Or set in configuration
 {
@@ -396,16 +396,16 @@ curl http://localhost:11434/api/version
 
 ```bash
 # Add more context
-coco --additional "Fixes user login timeout issue"
+coco commit --additional "Fixes user login timeout issue"
 
 # Include previous commits for context
-coco --with-previous-commits 3
+coco commit --with-previous-commits 3
 
 # Use interactive mode to edit
-coco -i
+coco commit -i
 
 # Ignore irrelevant files
-coco --ignored-files "*.lock" --ignored-extensions ".map"
+coco commit --ignored-files "*.lock" --ignored-extensions ".map"
 
 # Try different model
 {
@@ -424,7 +424,7 @@ coco --ignored-files "*.lock" --ignored-extensions ".map"
 
 ```bash
 # Enable verbose mode to see raw response
-coco --verbose commit
+coco commit --verbose
 
 # Increase parsing attempts for Ollama
 {
@@ -495,7 +495,7 @@ ollama pull qwen2.5-coder:3b  # Instead of 7b or larger
 }
 
 # Use --no-diff for very large changesets
-coco --no-diff commit
+coco commit --no-diff
 
 # For Ollama, use appropriate model size for your RAM
 # 8GB RAM: use 3b models
@@ -526,7 +526,7 @@ cat .coco.config.json | jq .  # Should parse without errors
 env | grep COCO
 
 # Test with explicit config
-coco --verbose --mode interactive commit
+coco commit --verbose --mode interactive
 ```
 
 ### "Invalid Configuration Schema"
@@ -651,7 +651,7 @@ coco init --scope project  # Shows current config
 # Test basic functionality
 echo "test" > test.txt
 git add test.txt
-coco --verbose commit
+coco commit --verbose
 ```
 
 ### Report Issues

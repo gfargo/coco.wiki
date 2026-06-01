@@ -70,7 +70,7 @@ export COCO_SERVICE_API_KEY="sk-or-v1-your-key-here"
 
 ```bash
 git add .
-coco -i
+coco commit -i
 ```
 
 ## Advanced Configuration
@@ -159,9 +159,9 @@ You can easily switch models without changing your config structure:
 
 ```bash
 # Try different models
-coco --service.model="google/gemini-pro-1.5"
-coco --service.model="meta-llama/llama-3.1-70b-instruct"
-coco --service.model="anthropic/claude-3.5-sonnet"
+coco commit --service.model="google/gemini-pro-1.5"
+coco commit --service.model="meta-llama/llama-3.1-70b-instruct"
+coco commit --service.model="anthropic/claude-3.5-sonnet"
 ```
 
 ## Benefits Over Direct Provider APIs

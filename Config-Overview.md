@@ -530,7 +530,7 @@ Use `coco init` to validate your configuration:
 coco init --scope project
 
 # Test with verbose output
-coco --verbose commit
+coco commit --verbose
 ```
 
 ## Best Practices

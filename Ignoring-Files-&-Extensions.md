@@ -21,13 +21,13 @@ You can configure ignored files and extensions through multiple methods, followi
 
 ```bash
 # Ignore specific files
-coco --ignored-files "package-lock.json" --ignored-files "dist/bundle.js"
+coco commit --ignored-files "package-lock.json" --ignored-files "dist/bundle.js"
 
 # Ignore file extensions
-coco --ignored-extensions ".map" --ignored-extensions ".min.js"
+coco commit --ignored-extensions ".map" --ignored-extensions ".min.js"
 
 # Multiple values in one flag (comma-separated)
-coco --ignored-files "*.lock,dist/*,build/*"
+coco commit --ignored-files "*.lock,dist/*,build/*"
 ```
 
 ### 2. Project Configuration (`.coco.config.json`)
@@ -284,10 +284,10 @@ Use the `--verbose` flag to see which files are being processed:
 
 ```bash
 # See which files coco is analyzing
-coco --verbose commit
+coco commit --verbose
 
 # Test with dry run (if available)
-coco --verbose --dry-run commit
+coco commit --verbose --dry-run
 ```
 
 ### Debug Pattern Matching
@@ -311,7 +311,7 @@ console.log(minimatch('test.spec.js', '**/*.spec.js'))    // true
 ```bash
 # Check if your pattern syntax is correct
 # Use double quotes for patterns with special characters
-coco --ignored-files "**/*.{js,ts}.map"
+coco commit --ignored-files "**/*.{js,ts}.map"
 ```
 
 **2. Too Many Files Ignored**
@@ -324,7 +324,7 @@ coco --ignored-files "**/*.{js,ts}.map"
 **3. Important Files Being Ignored**
 ```bash
 # Use negation patterns to include specific files
-coco --ignored-files "*.lock" --ignored-files "!important.lock"
+coco commit --ignored-files "*.lock" --ignored-files "!important.lock"
 ```
 
 ### Debugging Commands
@@ -334,7 +334,7 @@ coco --ignored-files "*.lock" --ignored-files "!important.lock"
 coco init --scope project
 
 # Verbose output shows file processing
-coco --verbose commit
+coco commit --verbose
 
 # Test specific patterns
 node -e "console.log(require('minimatch')('your-file.js', 'your-pattern'))"

@@ -224,7 +224,7 @@ if ! git diff --cached --quiet; then
     if [ -n "$1" ]; then
         commit_msg=$(coco -a "$1")
     else
-        commit_msg=$(coco)
+        commit_msg=$(coco commit)
     fi
     
     # Show generated message
@@ -257,16 +257,16 @@ ticket=$(echo "$branch" | grep -oE '[A-Z]+-[0-9]+')
 
 case "$branch" in
     feature/*)
-        coco --conventional --append-ticket -a "Feature implementation"
+        coco commit --conventional --append-ticket -a "Feature implementation"
         ;;
     fix/*)
-        coco --conventional --append-ticket -a "Bug fix"
+        coco commit --conventional --append-ticket -a "Bug fix"
         ;;
     hotfix/*)
-        coco --conventional --append-ticket -a "Critical hotfix"
+        coco commit --conventional --append-ticket -a "Critical hotfix"
         ;;
     *)
-        coco --conventional
+        coco commit --conventional
         ;;
 esac
 ```

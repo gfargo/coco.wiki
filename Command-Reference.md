@@ -2,24 +2,38 @@
 
 Complete reference for all `coco` commands with detailed options and examples.
 
+## Smart default routing
+
+As of **0.57.0**, running `coco` with **no subcommand** is a smart entry point — it probes your environment and routes you to the right surface instead of always running a commit:
+
+| Situation | Where you land |
+|-----------|----------------|
+| No coco config yet (fresh install) | `coco init` — the setup wizard |
+| Configured **and** inside a git repo | `coco ui` — the full workstation |
+| Configured but **not** in a git repo | `coco workspace` — the multi-repo view |
+
+This matches lazygit / tig / gitui (bare invocation opens the UI) and stops fresh installs from landing in an API-key error. `--repo` / `--cwd` are honored before routing.
+
+**To generate a commit, call the subcommand explicitly:** `coco commit`. Scripts and aliases using `coco commit` are unaffected. To restore the legacy "bare `coco` = commit" behavior, pass `--commit` or set `COCO_DEFAULT=commit`.
+
 ## `coco commit`
 
 Generates commit messages based on staged changes with intelligent commitlint integration.
 
 ```bash
-coco
-# or 
 coco commit
 ```
+
+> **0.57.0+:** bare `coco` (no subcommand) is now a [smart entry point](#smart-default-routing) — it no longer defaults to `commit`. Use `coco commit` (as shown throughout this section), or pass `--commit` / set `COCO_DEFAULT=commit` to restore the legacy default.
 
 ### Basic Options
 
 ```bash
 # Interactive mode - opens editor for review and editing
-coco -i, --interactive
+coco commit -i, --interactive
 
 # Verbose output - shows detailed processing information
-coco --verbose
+coco commit --verbose
 
 # Help - display command help
 coco --help
@@ -29,61 +43,61 @@ coco --help
 
 ```bash
 # Add content to the end of the generated commit message
-coco --append "Resolves #128"
+coco commit --append "Resolves #128"
 
 # Automatically append Jira/Linear ticket ID from branch name
-coco -t, --append-ticket
+coco commit -t, --append-ticket
 
 # Add extra context to guide commit generation
-coco -a, --additional "Resolves UX bug with sign up button"
+coco commit -a, --additional "Resolves UX bug with sign up button"
 
 # Include previous commits for context (specify number)
-coco -p, --with-previous-commits 3
+coco commit -p, --with-previous-commits 3
 ```
 
 ### Conventional Commits Options
 
 ```bash
 # Force conventional commits mode
-coco -c, --conventional
+coco commit -c, --conventional
 
 # Include/exclude branch name in context (default: true)
-coco --include-branch-name
-coco --no-include-branch-name
+coco commit --include-branch-name
+coco commit --no-include-branch-name
 ```
 
 ### Processing Options
 
 ```bash
 # Ignore specific files (can be used multiple times)
-coco --ignored-files "*.lock" --ignored-files "dist/*"
+coco commit --ignored-files "*.lock" --ignored-files "dist/*"
 
 # Ignore file extensions (can be used multiple times)  
-coco --ignored-extensions ".map" --ignored-extensions ".min.js"
+coco commit --ignored-extensions ".map" --ignored-extensions ".min.js"
 
 # Use basic git status instead of full diff (faster for large changes)
-coco --no-diff
+coco commit --no-diff
 
 # Open commit message in editor before proceeding
-coco --open-in-editor
+coco commit --open-in-editor
 
 # Skip pre-commit and commit-msg hooks (passes --no-verify to git commit)
-coco -n, --no-verify
+coco commit -n, --no-verify
 ```
 
 ### Examples
 
 ```bash
 # Basic conventional commit
-coco --conventional
+coco commit --conventional
 # Output: feat: add user authentication system
 
 # With scope and context
-coco --conventional -a "fixes login timeout"
+coco commit --conventional -a "fixes login timeout"
 # Output: fix(auth): resolve login timeout issue
 
 # With additional context and ticket
-coco --conventional --additional "Resolves login issues" --append-ticket
+coco commit --conventional --additional "Resolves login issues" --append-ticket
 # Output: feat(auth): add OAuth2 integration
 #         
 #         Implement OAuth2 flow with Google and GitHub providers.
@@ -536,7 +550,7 @@ When `--repo` is set, coco `chdir`s to the path up-front and binds its git insta
 git add .
 
 # Generate and review commit
-coco -i
+coco commit -i
 ```
 
 ### Team Workflow with Validation
@@ -546,7 +560,7 @@ coco -i
 git add .
 
 # Generate conventional commit with ticket
-coco --conventional --append-ticket -i
+coco commit --conventional --append-ticket -i
 ```
 
 ### Release Workflow
@@ -560,7 +574,7 @@ coco log -i --since "2026-04-01"
 
 # Create release commit
 git add .
-coco --conventional -a "Release version 1.2.0"
+coco commit --conventional -a "Release version 1.2.0"
 ```
 
 ### Code Review Workflow
@@ -570,7 +584,7 @@ coco --conventional -a "Release version 1.2.0"
 coco review
 
 # Generate commit after review
-coco --conventional -i
+coco commit --conventional -i
 ```
 
 ## Output Modes
@@ -579,20 +593,20 @@ coco --conventional -i
 
 ```bash
 # Generate message to stdout
-coco
+coco commit
 
 # Use with git commit
-git commit -m "$(coco)"
+git commit -m "$(coco commit)"
 
 # Pipe to git commit
-coco | git commit -F -
+coco commit | git commit -F -
 ```
 
 ### Interactive Mode
 
 ```bash
 # Review and edit before committing
-coco -i
+coco commit -i
 
 # Set as default in config
 {
@@ -612,7 +626,7 @@ coco commit  # Uses .coco.config.json settings
 COCO_MODE=interactive coco commit
 
 # Override with command line flags
-coco --conventional --interactive commit
+coco commit --conventional --interactive
 ```
 
 For complete configuration options, see the [Configuration Overview](https://github.com/gfargo/coco/wiki/Config-Overview).
