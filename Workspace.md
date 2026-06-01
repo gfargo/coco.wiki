@@ -7,7 +7,7 @@ If `coco ui` is the "deep view" of a single repository, `coco workspace` is the 
 ## Start The Workstation
 
 ```bash
-# Default: scan workspace.roots from config
+# Default: scan the current directory (or workspace.roots, if configured)
 coco workspace
 
 # Alias
@@ -141,7 +141,7 @@ The `↵` glyph in the cursor column is a hint that pressing `enter` will drill 
 
 Two ways to populate the workspace:
 
-1. **`workspace.roots`** in `.coco.config.json` — directories to walk. Default `["~/code"]`.
+1. **`workspace.roots`** in `.coco.config.json` — directories to walk. When unset (and no `--root` flag), the workspace scans the **current working directory** — so a bare `coco` / `coco ws` discovers repos wherever you launched it. Pin this (e.g. `["~/code"]`) for a fixed tree regardless of where you run from.
 2. **Add-repo prompt** (`a`) — type a path, tab to complete. Supports `~/` prefix and walks the filesystem to suggest matching directories. Validates the path is a git working tree before adding. Saved per-user to `~/.cache/coco/workspace/known-repos.json` (separate from your config file so the tool doesn't mutate something you might be version-controlling).
 
 Remove an added repo with `d` (y-confirm). Only entries in the known-repos store can be removed via the prompt — repos discovered via `workspace.roots` get a status hint pointing you at the config.
@@ -162,7 +162,7 @@ In your `.coco.config.json`:
 
 | Field | Default | Description |
 |---|---|---|
-| `workspace.roots` | `["~/code"]` | Directories the discovery walks. |
+| `workspace.roots` | current directory (`cwd`) | Directories the discovery walks. Defaults to wherever you launched `coco` when unset; set it to pin a fixed tree. |
 | `workspace.knownRepos` | `[]` | Explicit repo paths to include regardless of discovery. Merged with the per-user add-repo store. |
 | `workspace.maxDepth` | `3` | Cap on recursion depth into each root. |
 
@@ -178,7 +178,7 @@ Per-launch state — sort mode, sidebar tab, filter text — persists to `~/.cac
 
 ## Troubleshooting
 
-- **"No repositories discovered"**. Either set `workspace.roots` in config, or press `a` to add one by path. Common cause: empty `~/code` or default root that doesn't exist on the user's machine.
+- **"No repositories discovered"**. By default the workspace scans your current directory — `cd` to a folder that contains git repos, set `workspace.roots` in config, pass `--root <dir>`, or press `a` to add one by path. Common cause: launching from a directory with no git repos beneath it.
 - **PR counts don't show up**. Check `gh auth status`. If unauthenticated, the PRs tab dims and the per-row PR badge stays hidden until you log in.
 - **`yarn dev workspace` restarts the app on every keypress**. `tsx watch` intercepts Return and Ctrl+C before forwarding to the child. Use `yarn dev:tui workspace` instead — same code, no watch wrapper.
 - **Workspace looks slow on a network filesystem**. Lower `workspace.maxDepth`, or move the workspace cache off the network mount with `XDG_CACHE_HOME=/local/path`.
