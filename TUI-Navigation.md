@@ -23,7 +23,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Compose | `g c` | Full-screen commit draft editor with summary/body cursors, AI draft, hook feedback. |
 | Branches | `g b` | Local branches with divergence info; checkout/delete/create-PR via workflow keys. |
 | Tags | `g t` | Tag list. |
-| Stash | `g z` | Stash list; apply/drop via workflow keys. *(`g s` is reserved for status, hence `g z`.)* |
+| Stash | `g z` | Stash list with rich rows (branch · files · age); `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop. *(`g s` is reserved for status, hence `g z`. `gZ` *creates* a stash from any view.)* |
 | Worktrees | `g w` | Linked worktrees with current/dirty markers; remove via `W`. |
 | Pull request | `g p` | Dedicated PR action panel for the **current branch** (header, checks, reviews, body) with `m` merge / `x` close / `a` approve / `R` request changes / `c` comment / `O` open in browser. |
 | PR triage | `g P` | Multi-PR triage list with filter cycling and per-row actions. Capital P disambiguates from `g p` (single, current-branch panel). See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
@@ -192,6 +192,7 @@ A few keys are context-routed across surfaces:
 
 - **`[/]`** — diff view: jump previous/next hunk or file. Sidebar focused: cycle sidebar tabs. Inspector focused (on short terminals where the inspector is tabbed): cycle inspector tabs. Each context owns its meaning of the key; the footer hints surface which one applies.
 - **`←/→`** — sidebar focused: switch between Status / Branches / Tags / Stashes / Worktrees tabs. Vertical axis (`↑/↓`) navigates items within the active tab.
+- **`v`** — narrow / single-pane terminals only (under ~100 cols): momentary sidebar peek from the main or inspector pane. `v` again or `Esc` snaps you back to where you were. A no-op in the full three-pane layout where everything's already visible.
 
 ## Header breadcrumb
 
@@ -217,6 +218,14 @@ The breadcrumb is purely informational — there's no clickable navigation throu
 ## What's new since v0.34.0
 
 The shell architecture landed in v0.34.0 (TUI shell epic, [#747](https://github.com/gfargo/coco/issues/747)). The releases since have layered on a navigable, action-rich workstation. Highlights worth knowing if you came from an earlier version:
+
+### v0.60.0 — stash workflow, narrow terminals, honest chrome
+
+- **Stash workflow overhaul.** The stash list went from `ref + message` to richer rows: `stash@{0}  on main · 3 files · 2w  <message>` (origin branch · file count · relative age; refs are the compact `stash@{N}` form again). New keys on the stash view / sidebar tab:
+  - **`R`** rename a stash · **`b`** create a branch from it (`git stash branch`) · **`A`** apply *restoring the staged/unstaged split* (`git stash apply --index`, vs plain `a`) · **`u`** undo the last drop.
+  - **`gZ`** stashes all changes from **any** view (including status / diff / compose, where bare `S` is the commit-split key) — mnemonic pair with `gz` (jump to the stash view). Submitting an empty message makes a quick WIP stash. The `:` palette adds *Stash staged only* (`--staged`) and *Stash keeping index* (`--keep-index`).
+- **Narrow terminals are first-class.** Below 100 columns the three-pane layout folds to a single full-width pane (the old 8-cell icon rails are retired). `Tab` / `Shift+Tab` cycles which pane is visible (sidebar → main → inspector); the footer prepends a `tab: [sidebar] main inspector` switcher. **`v`** momentarily peeks the sidebar from the main/inspector pane — `v` or `Esc` snaps you straight back (a no-op in the full three-pane layout).
+- **Honest, trimmed chrome.** The commit-diff footer was relabeled `j/k lines · [/] hunk` (the keys did the opposite of what it said), and each footer row was trimmed to its highest-value actions (the rest live in `?`). The header breadcrumb dropped its trailing `← <` hint (it's pure location now), and the `⊘ no PR` chip is gone — the PR chip shows only when a PR actually exists.
 
 ### v0.40.0 — unified three-tier navigation
 

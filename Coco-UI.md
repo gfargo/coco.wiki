@@ -39,6 +39,7 @@ The UI uses a persistent Git workstation layout:
 - **Main panel**: the active view — history graph, status, diff, compose, branches, tags, stash, worktrees, or pull-request.
 - **Right dock (inspector)**: contextual metadata + per-entity action list. Narrow at rest (~22% of width) so the commit graph dominates; expands to ~40% when focused via `tab`. On short terminals, collapses into a tabbed `[Inspector] Actions` layout so neither section gets clipped.
 - **Footer**: two slots — view-specific contextual hints on the left, and persistent global affordances anchored to the right (`g jump · < back · ? help · : cmds · q quit`).
+- **Narrow terminals (single-pane)**: below ~100 columns the three-pane layout folds to a single full-width pane (the old 8-cell icon rails are retired). `Tab` / `Shift+Tab` cycles which pane is visible (sidebar → main → inspector) and the footer prepends a `tab: [sidebar] main inspector` switcher. Press **`v`** to momentarily peek the sidebar from the main/inspector pane — `v` or `Esc` snaps you back. This makes an 80×24 tmux split or SSH session first-class.
 
 The goal is calm density. Common actions stay visible; advanced or destructive actions move behind help, the command palette, or confirmation prompts.
 
@@ -54,7 +55,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Compose | `g c` | — | Full-screen commit draft editor with summary/body cursors, AI draft, and hook feedback. |
 | Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0. |
 | Tags | `g t` | — | List tags. |
-| Stash | `g z` | — | List stashes; apply/drop via workflow keys. (`gs` is reserved for status, so stash uses `gz`.) |
+| Stash | `g z` | — | Stash list with rich rows (branch · files · age). `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop; `:` palette adds staged-only / keep-index variants. (`gs` is reserved for status, so stash uses `gz`. **`gZ`** *creates* a stash from any view.) |
 | Worktrees | `g w` | — | List linked worktrees with current/dirty markers; remove via `W`. |
 | Pull request | `g p` | — | Dedicated PR action panel for the **current branch**: header, checks table, reviews summary, body preview. Action keys: `m` merge, `x` close, `a` approve, `R` request changes, `c` comment, `O` open in browser. |
 | PR triage | `g P` | — | Multi-PR triage list with filter cycling and per-row actions. Distinct from `g p` (single, current branch); capital P targets the cursored PR by number. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
