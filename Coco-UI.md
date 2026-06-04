@@ -96,7 +96,7 @@ Diff any two refs (branches, tags, or commits) without leaving the workstation. 
 
 ## Navigation
 
-`coco ui` shares a chord-driven navigation model with `coco log -i`. Press `g` and then a second key to jump anywhere; `<` or `Esc` pops the navigation stack to where you came from.
+`coco ui` shares a chord-driven navigation model with `coco log -i`. Press `g` and then a second key to jump anywhere; `<` or `Esc` pops the navigation stack to where you came from. Forgot what a view's single keys do? Press `g?` for a live strip of the current view's single-key actions (`?` opens the full help).
 
 ```text
 g h  history    g c  compose    g b  branches    g t  tags        g w  worktrees

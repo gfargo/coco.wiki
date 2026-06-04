@@ -7,7 +7,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 ## Mental model
 
 - **Views** are top-level destinations. There are sixteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `pull-request-triage`, `issues`, `conflicts`, `reflog`, `bisect`, `submodules`, and `changelog`.
-- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`, `g M`).
+- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`, `g M`). Press `g` for a live which-key menu of these, or `g?` for the single-key actions in the view you're already in (see [View-keys strip](#view-keys-strip-g)).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
 - **The repo stack** (#931) nests the navigation stack one level deeper. Drilling into a submodule pushes a frame; every view inside that frame is scoped to the submodule's working directory, as if you had launched `coco ui` from there. Esc / `<` pops the frame when you're at the root of its view stack — and the header shows a `coco › vendor/lib   ← esc` breadcrumb so the level you're on is always visible.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
@@ -178,6 +178,18 @@ Help is grouped into two sections so the right scope is always obvious:
 - **This view (`<active>`)** — bindings filtered to what makes sense in the current view + focus, with the active view named in the section title so you always know which scope applies.
 
 `Esc` or `?` closes the overlay.
+
+## View-keys strip (`g?`)
+
+The `g` which-key overlay solves discovery for the **chords** (`g h`, `g s`, …). `g?` is its counterpart for the **single keys** — the per-view overloads where the *same* letter means different things in different views (`c` cherry-picks on history but cherry-picks a *file* in a commit diff; `R` reverts on history; `m` marks a compare base; `[`/`]` jump hunks or sidebar tabs depending on focus).
+
+Press `g?` in any view to pop a compact strip listing exactly the single-key actions available *right there*, with their labels. It's sourced live from the same binding table the `?` help uses, filtered to the active view + focus — so as you move between views the list changes with you, and it can never drift out of sync with what the keys actually do.
+
+- `g?` — open the strip for the current view.
+- `?` — step up from the strip to the full categorized help (progressive disclosure).
+- `Esc` — close.
+
+It changes nothing about what any key does; it's a pure discoverability surface. Bare `?` still opens the full help directly, so existing muscle memory is untouched. The strip is also reachable from the command palette (`:`) as **keys**.
 
 ## Footer
 
