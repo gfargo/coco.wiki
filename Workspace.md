@@ -99,6 +99,7 @@ The full keymap also lives behind `?` inside the app.
 | `r` | Refresh all repos (discovery + PR counts) |
 | `R` | Refresh just the cursored repo (faster) |
 | `a` | Add a repo via path prompt (tab-completes) |
+| `c` | Clone a remote repo (URL → destination prompt; adds it on success) |
 | `d` | Remove the cursored repo from the known-repos store (y-confirm) |
 
 ### General
@@ -139,10 +140,11 @@ The `↵` glyph in the cursor column is a hint that pressing `enter` will drill 
 
 ## Adding & Removing Repos
 
-Two ways to populate the workspace:
+Three ways to populate the workspace:
 
 1. **`workspace.roots`** in `.coco.config.json` — directories to walk. When unset (and no `--root` flag), the workspace scans the **current working directory** — so a bare `coco` / `coco ws` discovers repos wherever you launched it. Pin this (e.g. `["~/code"]`) for a fixed tree regardless of where you run from.
 2. **Add-repo prompt** (`a`) — type a path, tab to complete. Supports `~/` prefix and walks the filesystem to suggest matching directories. Validates the path is a git working tree before adding. Saved per-user to `~/.cache/coco/workspace/known-repos.json` (separate from your config file so the tool doesn't mutate something you might be version-controlling).
+3. **Clone prompt** (`c`) — clone a remote you don't have yet. A two-field prompt takes the **URL** (`https://…` or `git@…`) and the **destination** (pre-filled with `<launch-dir>/<repo-name>` derived from the URL, editable with tab-completion). `Enter` on the URL advances to the destination; `Enter` there clones. It refuses to overwrite an existing path, shows a `Cloning…` state while it runs, and on success drops the new repo into the list with the cursor on it — same as the add flow.
 
 Remove an added repo with `d` (y-confirm). Only entries in the known-repos store can be removed via the prompt — repos discovered via `workspace.roots` get a status hint pointing you at the config.
 
