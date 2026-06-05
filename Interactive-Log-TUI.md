@@ -100,7 +100,7 @@ When the detail panel is focused, `j`/`k` move through changed files and `PageUp
 }
 ```
 
-coco ships **49 built-in color themes** (50 selectable presets counting the bare `default`), **17 of them light** — `default`, `monochrome`, `catppuccin`, `gruvbox`, `dracula`, `nord`, `tokyo-night`, `solarized-dark`, `rose-pine`, `github-dark`, `gruvbox-light`, `catppuccin-latte`, and many more. Browse the full gallery with live previews at [coco.griffen.codes/docs/themes](https://coco.griffen.codes/docs/themes).
+coco ships **108 built-in color themes** (109 selectable presets counting `monochrome`), **29 of them light** — `default`, `monochrome`, `catppuccin`, `gruvbox`, `dracula`, `nord`, `tokyo-night`, `solarized-dark`, `rose-pine`, `github-dark`, `gruvbox-light`, `catppuccin-latte`, and many more. Browse the full gallery with live previews at [coco.griffen.codes/docs/themes](https://coco.griffen.codes/docs/themes).
 
 The active/selected row stays readable on every theme — light or dark, on truecolor and downgraded (16/256-color) terminals alike.
 

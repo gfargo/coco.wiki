@@ -76,7 +76,7 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Source of truth for the chord set (`g h/s/d/c/b/t/z`), the navigation stack, and back (`<` / `Esc`)
 - Interactive command palette (`:`) with fuzzy filter and recently-used at the top
 - `/` global search across history, branches, tags, and stash; help overlay grouped by scope
-- 49 built-in color themes / 50 presets (17 light) with readable selected rows on every theme, `NO_COLOR` support, accessibility expectations
+- 108 built-in color themes / 109 presets (29 light) with readable selected rows on every theme, `NO_COLOR` support, accessibility expectations
 
 **[📜 Interactive Log TUI](https://github.com/gfargo/coco/wiki/Interactive-Log-TUI)**
 - History-focused guide for `coco log -i` and `coco ui --view history`
