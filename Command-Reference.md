@@ -288,7 +288,7 @@ coco ui --theme catppuccin
 - commit compose as a top-level view with editable summary/body, hook feedback, and explicit AI commit draft generation,
 - an interactive command palette (`:`) with fuzzy filter and recently-used at the top, runnable from any view,
 - `/` global search across history, branches, tags, and stash,
-- a full stash workflow — rich rows (branch · files · age), `gZ` to stash from any view, and stash-view actions (`R` rename, `b` branch, `A` apply --index, `u` undo-drop),
+- a full stash workflow — an aligned table (`ref · age · branch · files · message`), `gZ` to stash from any view, and stash-view actions (`R` rename, `b` branch, `A` apply --index, `u` undo-drop),
 - a single-pane fallback for narrow terminals (under ~100 cols / 80×24 tmux splits): the panes fold to one full-width view you `Tab` between, with `v` to peek the sidebar.
 
 See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstation guide and per-view actions.

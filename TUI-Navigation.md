@@ -23,7 +23,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Compose | `g c` | Full-screen commit draft editor with summary/body cursors, AI draft, hook feedback. |
 | Branches | `g b` | Local branches with divergence info; checkout/delete/create-PR via workflow keys. |
 | Tags | `g t` | Tag list. |
-| Stash | `g z` | Stash list with rich rows (branch · files · age); `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop. *(`g s` is reserved for status, hence `g z`. `gZ` *creates* a stash from any view.)* |
+| Stash | `g z` | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop. *(`g s` is reserved for status, hence `g z`. `gZ` *creates* a stash from any view.)* |
 | Worktrees | `g w` | Linked worktrees with current/dirty markers; remove via `W`. |
 | Pull request | `g p` | Dedicated PR action panel for the **current branch** (header, checks, reviews, body) with `m` merge / `x` close / `a` approve / `R` request changes / `c` comment / `O` open in browser. |
 | PR triage | `g P` | Multi-PR triage list with filter cycling and per-row actions. Capital P disambiguates from `g p` (single, current-branch panel). See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
@@ -230,6 +230,13 @@ The breadcrumb is purely informational — there's no clickable navigation throu
 ## What's new since v0.34.0
 
 The shell architecture landed in v0.34.0 (TUI shell epic, [#747](https://github.com/gfargo/coco/issues/747)). The releases since have layered on a navigable, action-rich workstation. Highlights worth knowing if you came from an earlier version:
+
+### v0.62.x — workstation readability tweaks
+
+- **Stash view is an aligned table.** The stash list is now a real table — a dim column header over aligned columns (`ref · age · branch · files · message`), metadata dim, the message filling the remainder and tail-truncated, numeric columns right-aligned. Rows fit the panel exactly (no wrapping), and on narrow terminals the columns the inspector preview already shows are shed in priority order (branch → age → file count) before the message is squeezed. (0.62.3)
+- **The checked-out branch is highlighted in green.** Its name renders in the theme's `success` colour (matching the green `*` HEAD marker) in both the Branches view and the sidebar Branches tab; the colour yields to the selection highlight on the focused row, and `NO_COLOR` themes fall back to the `*` glyph. (0.62.3)
+- **Inline spinner on branch checkout.** Checking out a branch now shows the same per-row pending spinner as a delete, instead of blanking the list behind a "loading branches…" placeholder. Deleting a branch that's checked out in another worktree now explains which worktree to free up rather than dead-ending on git's raw error. (0.62.2)
+- **History opens on the full multi-ref graph again on a bare `coco`.** A bare `coco` launch was dropping the `--all` default and booting the history view in compact mode (fewer commits, branches-ahead hidden, a graph that could loop back to the initial commit); it now opens on the all-refs graph as intended. (0.62.1)
 
 ### v0.60.0 — stash workflow, narrow terminals, honest chrome
 

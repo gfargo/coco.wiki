@@ -53,9 +53,9 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Status | `g s` | `--view status` | Select changed files, stage/unstage, revert with confirmation. |
 | Diff | `g d` | `--view diff` | Inspect the selected commit or worktree file diff with hunk navigation and staging. Toggle unified ↔ side-by-side with `d`. |
 | Compose | `g c` | — | Full-screen commit draft editor with summary/body cursors, AI draft, and hook feedback. |
-| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0. |
+| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0 and highlighted in green. |
 | Tags | `g t` | — | List tags. |
-| Stash | `g z` | — | Stash list with rich rows (branch · files · age). `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop; `:` palette adds staged-only / keep-index variants. (`gs` is reserved for status, so stash uses `gz`. **`gZ`** *creates* a stash from any view.) |
+| Stash | `g z` | — | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; full detail in the inspector preview. `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop; `:` palette adds staged-only / keep-index variants. (`gs` is reserved for status, so stash uses `gz`. **`gZ`** *creates* a stash from any view.) |
 | Worktrees | `g w` | — | List linked worktrees with current/dirty markers; remove via `W`. |
 | Pull request | `g p` | — | Dedicated PR action panel for the **current branch**: header, checks table, reviews summary, body preview. Action keys: `m` merge, `x` close, `a` approve, `R` request changes, `c` comment, `O` open in browser. |
 | PR triage | `g P` | — | Multi-PR triage list with filter cycling and per-row actions. Distinct from `g p` (single, current branch); capital P targets the cursored PR by number. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
@@ -333,7 +333,7 @@ Most prompts are single-line (`Enter` submits). Two are multi-line: `pr-comment`
 | AI commit summary | `I` confirmed draft action | Token cost shown before the call; cancellable from the prompt |
 | PR / provider panel | Dedicated pull-request view (`g p`) | Header, checks table, reviews summary, body preview; `m` merge / `x` close / `a` approve / `R` request changes / `c` comment |
 | Right-click commit menu | Inspector `Actions:` section + per-key bindings on history view | `c` cherry-pick, `R` revert, `Z` reset (mode prompt), `i` interactive rebase, `B` create branch here, `gT` create tag here, `O` open in browser |
-| Branches sidebar | `g b` view + sidebar Branches tab | Current branch pinned at row 0; `≡` synced / `↕` diverged / `◌` no upstream / `*` current markers; relative timestamps |
+| Branches sidebar | `g b` view + sidebar Branches tab | Current branch pinned at row 0 and shown in green; `≡` synced / `↕` diverged / `◌` no upstream / `*` current markers; relative timestamps |
 | Stash list | `g z` view + sidebar Stashes tab | Enter opens diff; `a` apply, `p` pop, `X` drop |
 | Worktrees | `g w` view + sidebar Worktrees tab | `W` remove (current worktree refused) |
 
