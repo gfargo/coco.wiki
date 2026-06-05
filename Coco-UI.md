@@ -53,7 +53,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Status | `g s` | `--view status` | Select changed files, stage/unstage, revert with confirmation. |
 | Diff | `g d` | `--view diff` | Inspect the selected commit or worktree file diff with hunk navigation and staging. Toggle unified ↔ side-by-side with `d`. |
 | Compose | `g c` | — | Full-screen commit draft editor with summary/body cursors, AI draft, and hook feedback. |
-| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0 and highlighted in green. |
+| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0 and highlighted in green. Checking out a branch that's already checked out in another worktree raises a prompt to switch to that worktree (`y`), remove it and check out here (`r`), or remove it and delete the branch (`x`). |
 | Tags | `g t` | — | List tags. |
 | Stash | `g z` | — | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; full detail in the inspector preview. `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop; `:` palette adds staged-only / keep-index variants. (`gs` is reserved for status, so stash uses `gz`. **`gZ`** *creates* a stash from any view.) |
 | Worktrees | `g w` | — | List linked worktrees with current/dirty markers; remove via `W`. |
