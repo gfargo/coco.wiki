@@ -15,7 +15,7 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 **[🔧 Configuration Overview](https://github.com/gfargo/coco/wiki/Config-Overview)**
 - Complete configuration reference with all options
 - Multiple configuration methods (CLI, env vars, config files)
-- AI provider setup (OpenAI, Anthropic, Ollama)
+- AI provider setup — seven providers (OpenAI, Anthropic, Ollama, Gemini, Mistral, Azure OpenAI, AWS Bedrock)
 - Priority system and best practices
 
 **[📁 Ignoring Files & Extensions](https://github.com/gfargo/coco/wiki/Ignoring-Files-&-Extensions)**
@@ -110,7 +110,7 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 
 **[📋 Command Reference](https://github.com/gfargo/coco/wiki/Command-Reference)**
 - Complete reference for all commands and flags
-- Includes `commit`, `commit split`, `changelog`, `recap`, `review`, `log`, `ui`, `issues`, `prs`, and `init`
+- Includes `commit`, `commit split`, `amend`, `pr create`, `changelog`, `recap`, `review`, `log`, `ui`, `issues`, `prs`, and `init`
 - Common workflows and output mode examples
 
 **[🌐 Using OpenRouter](https://github.com/gfargo/coco/wiki/Using-OpenRouter)**

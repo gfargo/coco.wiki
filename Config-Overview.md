@@ -115,7 +115,7 @@ The `service` object configures the AI provider and model settings:
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `service.provider` | `"openai"` \| `"anthropic"` \| `"ollama"` | - | AI provider to use |
+| `service.provider` | `"openai"` \| `"anthropic"` \| `"ollama"` \| `"gemini"` \| `"mistral"` \| `"azure"` \| `"bedrock"` | - | AI provider to use |
 | `service.model` | `string` \| `"dynamic"` | - | Model name, or `"dynamic"` for task-based routing |
 | `service.tokenLimit` | `number` | `4096` | Maximum tokens per request (default raised from `2048` to match the canonical service configs in `langchain/utils.ts`) |
 | `service.temperature` | `number` | `0.4` | Randomness (0.0–1.0). Lower is more deterministic. |
@@ -133,6 +133,8 @@ The `service` object configures the AI provider and model settings:
 #### Opt-in Fast Paths (lossy)
 
 The diff-condensing pipeline ships several **lossless** optimizations on by default — content-hash cache, trivial-shape skip for pure additions / deletions / renames / binary diffs, sort discipline, rate-limit retries. None of these change the output detail; they just avoid redundant work.
+
+It also includes a **structural-diff fast path**: for supported languages, a parser extracts a symbol-level summary of the change (added/removed/modified functions, classes, etc.) instead of always sending the diff to the LLM. The supported languages are TypeScript / JavaScript, Python, Rust, Go, **Java, C / C++, C#, Ruby, and PHP**. This is lossless and on by default; unsupported file types fall back to the normal LLM summary.
 
 `service.fastPath` exposes **opt-in lossy** optimizations that trade summary detail for speed. They are off by default. When you enable one, you accept that final commit messages on the affected file shapes may be blander than LLM-generated summaries — the templated extract names structural changes only.
 
@@ -179,7 +181,7 @@ See [Dynamic Model Routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Ro
 | `service.dynamicModelPreference` | `"cost"` \| `"balanced"` \| `"quality"` | `"balanced"` | Default routing preference |
 | `service.dynamicModels` | `object` | provider defaults | Per-task model overrides |
 
-Supported task keys: `summarize`, `commit`, `changelog`, `review`, `recap`, `repair`, `largeDiff`.
+Supported task keys: `summarize`, `commit`, `commitSplit`, `changelog`, `review`, `recap`, `repair`, `largeDiff`.
 
 ```json
 {
@@ -190,6 +192,7 @@ Supported task keys: `summarize`, `commit`, `changelog`, `review`, `recap`, `rep
     "dynamicModels": {
       "summarize": "gpt-4.1-nano",
       "commit": "gpt-4.1-mini",
+      "commitSplit": "gpt-4.1",
       "review": "gpt-4.1"
     }
   }
@@ -295,6 +298,93 @@ Three authentication types are supported:
 }
 ```
 
+**Gemini Configuration:**
+```json
+{
+  "service": {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "tokenLimit": 4096,
+    "temperature": 0.4,
+    "authentication": {
+      "type": "APIKey",
+      "credentials": {
+        "apiKey": "..."
+      }
+    }
+  }
+}
+```
+
+The API key may also come from the `GEMINI_API_KEY` or `GOOGLE_API_KEY` environment variable.
+
+**Mistral Configuration:**
+```json
+{
+  "service": {
+    "provider": "mistral",
+    "model": "mistral-small-latest",
+    "tokenLimit": 4096,
+    "temperature": 0.4,
+    "authentication": {
+      "type": "APIKey",
+      "credentials": {
+        "apiKey": "..."
+      }
+    }
+  }
+}
+```
+
+The API key may also come from the `MISTRAL_API_KEY` environment variable.
+
+**Azure OpenAI Configuration:**
+
+Native Azure OpenAI. The model id reuses the OpenAI model ids; routing is done through your
+Azure deployment via the `instanceName`, `deploymentName`, and `apiVersion` service fields.
+
+```json
+{
+  "service": {
+    "provider": "azure",
+    "model": "gpt-4o",
+    "instanceName": "my-azure-resource",
+    "deploymentName": "gpt-4o-deployment",
+    "apiVersion": "2024-08-01-preview",
+    "authentication": {
+      "type": "APIKey",
+      "credentials": {
+        "apiKey": "..."
+      }
+    }
+  }
+}
+```
+
+The API key may also come from the `AZURE_OPENAI_API_KEY` environment variable.
+
+**AWS Bedrock Configuration:**
+
+Bedrock authenticates through the **AWS credential chain** rather than an API key — there is no
+`authentication` block. Provide `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` in the
+environment, or set explicit `accessKeyId` / `secretAccessKey` / `region` in the service config.
+Model ids are free-form Bedrock model identifiers.
+
+```json
+{
+  "service": {
+    "provider": "bedrock",
+    "model": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+    "region": "us-east-1",
+    "accessKeyId": "AKIA...",
+    "secretAccessKey": "..."
+  }
+}
+```
+
+When the credentials are already in the environment (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_REGION`), the `region` / `accessKeyId` / `secretAccessKey` fields can be omitted entirely.
+
 #### Supported Models
 
 Coco's diff-condensing pipeline is bounded summarization (input: a diff, output: 1-3 sentences). The fast / cheap tier of each provider is the right default for it; the larger models are worth picking only when summary quality is more important than latency or cost.
@@ -318,6 +408,23 @@ Coco's diff-condensing pipeline is bounded summarization (input: a diff, output:
 - `codellama:7b`, `codellama:13b`, `codellama:34b`
 - `llama3.2:1b`, `llama3.2:3b`
 - And many more (see `src/lib/langchain/types.ts` for the full list)
+
+**Gemini Models:**
+- `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`
+- `gemini-2.0-flash`
+- `gemini-1.5-pro`, `gemini-1.5-flash`
+
+**Mistral Models:**
+- `mistral-large-latest`, `mistral-medium-latest`, `mistral-small-latest`
+- `codestral-latest`
+- `ministral-8b-latest`, `ministral-3b-latest`
+- `open-mistral-nemo`
+
+**Azure OpenAI Models:**
+- Reuses the OpenAI model ids above (the actual model is selected by your Azure deployment).
+
+**AWS Bedrock Models:**
+- Free-form Bedrock model identifiers, e.g. `anthropic.claude-3-5-sonnet-20241022-v2:0`.
 
 > **Picking a model for `coco`:** the diff-condensing pipeline doesn't reason or chain-of-thought; it summarizes. Default to your provider's fast tier and step up only when you've eyeballed a few generated commits and decided the quality isn't there. The defaults change over time as providers refresh their lineups — the values shipped in `src/lib/langchain/utils.ts` are the current recommendations.
 
@@ -427,7 +534,7 @@ export COCO_DEFAULT_BRANCH=main
 # Service configuration
 export COCO_SERVICE_PROVIDER=openai
 export COCO_SERVICE_MODEL=gpt-4o
-export COCO_SERVICE_API_KEY=sk-...          # or use OPENAI_API_KEY
+export COCO_SERVICE_API_KEY=sk-...          # or a provider-specific key (below)
 export COCO_SERVICE_TOKEN_LIMIT=4096
 export COCO_SERVICE_TEMPERATURE=0.3
 export COCO_SERVICE_BASE_URL=https://openrouter.ai/api/v1  # OpenAI-compatible endpoints
@@ -440,10 +547,30 @@ export COCO_SERVICE_DYNAMIC_MODELS='{"summarize":"gpt-4.1-nano","commit":"gpt-4.
 # File processing (comma-separated)
 export COCO_IGNORED_FILES="*.lock,dist/*,node_modules/*"
 export COCO_IGNORED_EXTENSIONS=".map,.min.js,.min.css"
+
+# Provider-specific API keys (used as a fallback for the matching provider)
+export OPENAI_API_KEY=sk-...                 # also OPEN_AI_KEY
+export ANTHROPIC_API_KEY=sk-ant-...
+export GEMINI_API_KEY=...                     # also GOOGLE_API_KEY
+export MISTRAL_API_KEY=...
+export AZURE_OPENAI_API_KEY=...
+# Bedrock uses the AWS credential chain instead of an API key:
+export AWS_ACCESS_KEY_ID=AKIA...
+export AWS_SECRET_ACCESS_KEY=...
+export AWS_REGION=us-east-1
 ```
 
-Provider-specific API key environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) are
-also recognized and used as fallbacks when the config does not include an explicit key.
+Provider-specific API key environment variables are recognized and used as fallbacks when the
+config does not include an explicit key. Each provider reads the matching variable(s):
+
+| Provider | Environment variable(s) |
+|----------|-------------------------|
+| OpenAI | `OPENAI_API_KEY`, `OPEN_AI_KEY` |
+| Anthropic | `ANTHROPIC_API_KEY` |
+| Gemini | `GEMINI_API_KEY`, `GOOGLE_API_KEY` |
+| Mistral | `MISTRAL_API_KEY` |
+| Azure OpenAI | `AZURE_OPENAI_API_KEY` |
+| Bedrock | AWS credential chain — `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` (no API key) |
 
 ## Variable Naming Conventions
 

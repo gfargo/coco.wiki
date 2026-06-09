@@ -84,6 +84,8 @@ The wizard will guide you through:
 - Great for complex codebases
 - Requires API key
 
+> **More providers:** coco also supports **Google Gemini**, **Mistral**, **Azure OpenAI**, and **AWS Bedrock**. Set `service.provider` accordingly — see the [Configuration Overview](https://github.com/gfargo/coco/wiki/Config-Overview) for per-provider config and environment-variable keys.
+
 ### Step 3: Get Your API Key (if using cloud providers)
 
 **OpenAI:**

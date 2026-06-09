@@ -164,6 +164,56 @@ coco commit split --plan -i
 coco commit split --apply -i
 ```
 
+## `coco amend`
+
+Regenerate the **last commit's** message from its diff and rewrite it via `git commit --amend`.
+
+```bash
+# Regenerate the last commit message and amend in place
+coco amend
+```
+
+Any currently-staged changes are folded into the amend (just as `git commit --amend` does), and
+the regenerated message reflects the combined diff. When staged changes are present, coco prints a
+note that they will be included before amending. If there is no commit to amend, the command exits
+non-zero.
+
+### Options
+
+```bash
+# Review the regenerated message, then apply / edit in $EDITOR / cancel
+coco amend -i, --interactive
+
+# Print the regenerated message without amending
+coco amend --dry-run
+
+# Emit { previous, message } as JSON without amending
+coco amend --json
+
+# Force conventional commits mode
+coco amend -c, --conventional
+
+# Add extra context to guide regeneration
+coco amend -a, --additional "Clarify the rate-limit fix"
+
+# Skip pre-commit and commit-msg hooks (passes --no-verify to git commit)
+coco amend -n, --noVerify
+```
+
+### Examples
+
+```bash
+# Tweak the message of the commit you just made
+coco amend -i
+
+# Stage a forgotten file, then fold it into the last commit with a fresh message
+git add src/forgotten.ts
+coco amend
+
+# Preview what the new message would be without touching history
+coco amend --dry-run
+```
+
 ## `coco changelog`
 
 Creates changelogs from commit history.
@@ -213,6 +263,57 @@ coco changelog --author
 coco changelog -a "Focus on user-facing changes"
 ```
 
+## `coco pr create`
+
+Generate a PR title and body from the current branch's diff against the base branch (reusing the
+changelog generator) and open it with `gh pr create`.
+
+```bash
+# Generate a PR for the current branch and open it
+coco pr create
+```
+
+coco auto-detects the base branch and whether the [`gh` CLI](https://cli.github.com/) is available.
+It refuses to run from the base branch, and exits 0 (a no-op) if a PR already exists for the branch.
+
+### Options
+
+```bash
+# Target a specific base branch (default: repo default branch)
+coco pr create -b main, --base main
+
+# Open as a draft PR
+coco pr create -d, --draft
+
+# Override the generated title / body
+coco pr create --title "Add OAuth2 login" --body "Implements the PKCE flow."
+
+# Open the PR in the browser after creating it
+coco pr create -w, --web
+
+# Review / edit the generated title and body before creating
+coco pr create -i, --interactive
+
+# Print the generated PR without creating it
+coco pr create --dry-run
+
+# Emit the generated PR as JSON without creating it
+coco pr create --json
+```
+
+### Examples
+
+```bash
+# Generate and open a PR against main
+coco pr create -b main -w
+
+# Review the generated content before it's submitted
+coco pr create -i
+
+# Preview the title + body without calling gh
+coco pr create --dry-run
+```
+
 ## `coco recap`
 
 Summarize changes across different time periods.
@@ -257,7 +358,17 @@ coco review -i, --interactive
 
 # Review specific branch
 coco review -b feature-branch, --branch feature-branch
+
+# Scope the review to staged changes only
+coco review --staged
+
+# Exit non-zero when any finding is at or above the threshold (1-10) — for CI gating
+coco review --severity 7
 ```
+
+`--severity <n>` makes `coco review` fail the process when any finding's severity is at or above
+`<n>`, so it can gate a CI pipeline. `--staged` limits the review to the staged diff. Pair with the
+global `--json` flag for machine-readable findings.
 
 ## `coco ui`
 
@@ -480,6 +591,9 @@ coco doctor
 
 # Auto-fix what can be fixed
 coco doctor --fix
+
+# Show the per-task model routing profile (and usage, when enabled)
+coco doctor --cost
 ```
 
 `coco doctor` inspects your merged configuration (project file, git config, env vars, defaults)
@@ -494,6 +608,29 @@ bumps, `$schema` addition) directly to `.coco.config.json`.
 
 This is useful when upgrading coco versions — run `coco doctor` after updating to see if your
 config needs attention.
+
+### `coco doctor --cost`
+
+`--cost` prints the **per-task model routing profile** — which model each of the eight
+[dynamic-model tasks](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing)
+(`summarize`, `commit`, `commitSplit`, `changelog`, `review`, `recap`, `repair`, `largeDiff`)
+resolves to under the active preference.
+
+When the `COCO_USAGE_LOG` environment variable is set (to `1`, or to a path), it also prints
+aggregated token and latency usage by task and model from an opt-in cross-run ledger. The ledger
+is **off by default and local-only** — nothing is recorded until you set `COCO_USAGE_LOG`. Add
+`--json` for machine-readable output.
+
+```bash
+# Just the routing profile
+coco doctor --cost
+
+# Routing profile plus aggregated usage
+COCO_USAGE_LOG=1 coco doctor --cost
+
+# Machine-readable
+coco doctor --cost --json
+```
 
 ## Global Options
 
@@ -512,12 +649,24 @@ These options work with **all commands** — they're inherited at the yargs root
 # Interactive mode (where supported)
 -i, --interactive
 
+# Machine-readable output where supported (changelog, recap, review,
+# plus the --json flags on amend, pr create, doctor --cost)
+--json
+
+# Suppress status chrome (spinners, banners) but keep the result
+-q, --quiet
+
 # Display help
 --help
 
 # Display version
 --version
 ```
+
+`--json` emits structured output on the commands that support it (`changelog`, `recap`, `review`,
+plus the dedicated `--json` flags on `coco amend`, `coco pr create`, and `coco doctor --cost`).
+`-q` / `--quiet` strips status chrome so only the result reaches stdout — handy when piping into
+other tools.
 
 ### `--repo` examples
 
