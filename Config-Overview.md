@@ -107,6 +107,32 @@ Example:
 
 `NO_COLOR=1` overrides color settings and keeps the TUI readable in monochrome. Terminals such as `TERM=dumb` use the ASCII-safe rendering path.
 
+### Local usage stats (`telemetry.usage`)
+
+`coco` can keep a local, cross-run record of AI usage to power [`coco doctor --cost`](https://github.com/gfargo/coco/wiki/Command-Reference#coco-doctor---cost). The ledger is a plain JSONL file under your cache directory (`$XDG_CACHE_HOME/coco/usage.jsonl`, default `~/.cache/coco/usage.jsonl`) and holds metadata only — a timestamp, the command and dynamic-model task, the provider and model, a prompt-token estimate, the call latency, and a readable `owner/repo` identifier. It records **no prompt, diff, or code content, and never leaves your machine.**
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `telemetry.usage` | `boolean` | `false` | Keep the local usage ledger. Set on the first interactive run or by `coco init`, and stored per machine. |
+
+**Recording is opt-out as of `0.69`.** The first time you run a command on an interactive terminal with no preference set anywhere, coco turns recording on, saves the choice to your global config, and prints a one-time notice. Non-interactive and CI runs stay off, so piped commands and pipelines are never opted in. The preference lives **per machine** in the global config (`$XDG_CONFIG_HOME/coco/config.json`), not in a shared project config, so cloning a repo cannot flip a collaborator's recording on.
+
+Enablement resolves in this order:
+
+1. The **`COCO_USAGE_LOG`** environment variable wins either way — a path, `1`, or `true` forces recording on; `0` or `false` forces it off.
+2. Otherwise **`telemetry.usage`** decides.
+3. Otherwise recording is off.
+
+To opt out, run `coco init`, set `telemetry.usage: false`, or set `COCO_USAGE_LOG=0`. To wipe the ledger, run `coco doctor --clear`. The ledger is capped at 5 MB and rotated automatically (oldest records dropped first), so it stays bounded on long-lived installs.
+
+```json
+{
+  "telemetry": {
+    "usage": true
+  }
+}
+```
+
 ### Service Configuration
 
 The `service` object configures the AI provider and model settings:
@@ -543,6 +569,10 @@ export COCO_SERVICE_ENDPOINT=http://localhost:11434          # Ollama only
 # Dynamic model routing
 export COCO_SERVICE_DYNAMIC_MODEL_PREFERENCE=balanced
 export COCO_SERVICE_DYNAMIC_MODELS='{"summarize":"gpt-4.1-nano","commit":"gpt-4.1-mini"}'
+
+# Local usage stats (overrides the telemetry.usage config either way)
+export COCO_USAGE_LOG=0          # force the local usage ledger off
+# export COCO_USAGE_LOG=1        # force it on (or set a path to record there)
 
 # File processing (comma-separated)
 export COCO_IGNORED_FILES="*.lock,dist/*,node_modules/*"

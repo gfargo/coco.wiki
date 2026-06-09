@@ -594,6 +594,9 @@ coco doctor --fix
 
 # Show the per-task model routing profile (and usage, when enabled)
 coco doctor --cost
+
+# Delete the local usage-stats ledger
+coco doctor --clear
 ```
 
 `coco doctor` inspects your merged configuration (project file, git config, env vars, defaults)
@@ -616,20 +619,28 @@ config needs attention.
 (`summarize`, `commit`, `commitSplit`, `changelog`, `review`, `recap`, `repair`, `largeDiff`)
 resolves to under the active preference.
 
-When the `COCO_USAGE_LOG` environment variable is set (to `1`, or to a path), it also prints
-aggregated token and latency usage by task and model from an opt-in cross-run ledger. The ledger
-is **off by default and local-only** — nothing is recorded until you set `COCO_USAGE_LOG`. Add
-`--json` for machine-readable output.
+When usage recording is enabled, it also prints aggregated token and latency usage **by task,
+model, and repo** from a cross-run ledger. As of `0.69` recording is **opt-out and local-only**:
+the first interactive run defaults it on after a one-time notice, `coco init` asks, and the data
+never leaves your machine (it records no prompt, diff, or code content). Opt out anytime with
+`coco init`, `telemetry.usage: false`, or `COCO_USAGE_LOG=0`. See
+[Local usage stats](https://github.com/gfargo/coco/wiki/Config-Overview#local-usage-stats-telemetryusage)
+for the full story. Add `--json` for machine-readable output (it includes a `byRepo` array).
+
+`coco doctor --clear` deletes the local usage ledger.
 
 ```bash
-# Just the routing profile
+# Just the routing profile (works with no usage history)
 coco doctor --cost
 
-# Routing profile plus aggregated usage
-COCO_USAGE_LOG=1 coco doctor --cost
+# Routing profile plus aggregated usage by task, model, and repo
+coco doctor --cost
 
-# Machine-readable
+# Machine-readable (includes byRepo)
 coco doctor --cost --json
+
+# Delete the local usage-stats ledger
+coco doctor --clear
 ```
 
 ## Global Options
