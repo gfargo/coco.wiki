@@ -1,18 +1,20 @@
 # Issue & PR Triage
 
-Coco's GitHub triage workflow ([#882](https://github.com/gfargo/coco/issues/882)) brings issue and pull-request review into the same terminal-native muscle memory as the rest of the workstation. Two complementary surfaces:
+Coco's triage workflow ([#882](https://github.com/gfargo/coco/issues/882)) brings issue and pull-request review into the same terminal-native muscle memory as the rest of the workstation. Two complementary surfaces:
 
 - **CLI**: `coco issues` and `coco prs` print formatted, filterable lists to stdout — composable with `grep`, `jq`, and other pipeline tools.
 - **TUI**: `gi` (issues) and `gP` (PR triage) inside `coco ui` open list-on-left / inspector-on-right surfaces with full action keys.
 
-Both surfaces share the underlying `gh` CLI for data access, so anything that works from the shell works inside the workstation. Authentication is whatever your `gh auth status` reports — no separate token setup.
+Both surfaces work across **GitHub, GitHub Enterprise, and GitLab**. Coco auto-detects the [forge](https://github.com/gfargo/coco/wiki/Multi-Forge-Support) from the git remote host and drives the matching CLI — `gh` for GitHub / GitHub Enterprise, `glab` for GitLab. On GitLab the views operate on **merge requests** and issues with the same keybindings. Anything that works from the shell works inside the workstation; authentication is whatever your `gh auth status` / `glab auth status` reports — no separate token setup.
 
 ## Requirements
 
-- [`gh` CLI](https://cli.github.com/) installed and authenticated (`gh auth login`)
-- The current repository has a GitHub remote (origin or fallback)
+- The matching CLI installed and authenticated:
+  - [`gh` CLI](https://cli.github.com/) (`gh auth login`) — GitHub / GitHub Enterprise
+  - [`glab` CLI](https://gitlab.com/gitlab-org/cli) (`glab auth login`) — GitLab
+- The current repository has a GitHub or GitLab remote (origin or fallback)
 
-Coco surfaces a friendly empty state when either requirement is missing, so the failure mode is discoverable rather than a stack trace.
+Coco surfaces a friendly empty state when either requirement is missing, so the failure mode is discoverable rather than a stack trace. For self-hosted vanity hostnames, see [`forgeHosts`](https://github.com/gfargo/coco/wiki/Config-Overview#forgehosts--self-hosted-forge-mapping).
 
 ## CLI
 
@@ -139,7 +141,9 @@ Both views support the same scanning + acting flow. Destructive actions (close, 
 | `a` | Approve (y-confirm) |
 | `R` | Request changes — multi-line review body prompt (**Ctrl+D** to submit), then y-confirm |
 
-These match the chord set on the single-PR action panel (`g p`) exactly, so muscle memory carries over. The triage view targets the cursored PR by number rather than the current branch.
+These match the chord set on the single-PR action panel (`g p`) exactly, so muscle memory carries over. The triage view targets the cursored PR by number rather than the current branch. Every mutating action — merge, approve, close, comment, label, assign for MRs; comment, label, assign, close, reopen for issues — works the same on GitLab as on GitHub.
+
+> **GitLab nuance:** GitLab has no native "request changes" review verb, so `R` posts a note prefixed `Requested changes:` instead of a formal review event. Merge (`m`) on GitLab offers the squash / rebase strategies. See [Multi-Forge Support](https://github.com/gfargo/coco/wiki/Multi-Forge-Support#gitlab-specifics--limitations) for the full list of forge differences.
 
 ### Filter presets
 
@@ -195,3 +199,4 @@ This is intentionally aggressive — the cost of a refetch is much smaller than 
 - [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) — the umbrella workstation guide
 - [TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation) — chord set + navigation stack semantics
 - [Command Reference](https://github.com/gfargo/coco/wiki/Command-Reference) — full CLI flag reference for `coco issues` / `coco prs`
+- [Multi-Forge Support](https://github.com/gfargo/coco/wiki/Multi-Forge-Support) — forge detection, the `gh` / `glab` requirements, and GitLab specifics

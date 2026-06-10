@@ -66,11 +66,18 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Per-row spinners while `gh pr list` is in flight; rail-collapses the sidebar on narrow terminals
 
 **[🐙 Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage)**
-- `coco issues` and `coco prs` print formatted GitHub lists to stdout — composable with `grep`, `jq`, and other pipeline tools
+- `coco issues` and `coco prs` print formatted lists to stdout — composable with `grep`, `jq`, and other pipeline tools
 - `g i` and `g P` open list-on-left / inspector-on-right triage surfaces inside `coco ui`
 - Per-row action keys: comment, label, assign, merge, approve, request changes, close, reopen — all destructive verbs gated through y-confirm
 - Canned filter presets cycle with `f`: open / closed / mine / assigned / draft / merged
-- Debounced per-cursor-rest hydration brings in body, comments, reviews, and status checks without spamming `gh`
+- Debounced per-cursor-rest hydration brings in body, comments, reviews, and status checks without spamming the forge CLI
+- Works across GitHub, GitHub Enterprise, and GitLab — see [Multi-Forge Support](https://github.com/gfargo/coco/wiki/Multi-Forge-Support)
+
+**[🌐 Multi-Forge Support](https://github.com/gfargo/coco/wiki/Multi-Forge-Support)**
+- `coco prs`, `coco issues`, `coco pr create`, and the full `coco ui` triage workstation run against **GitHub, GitHub Enterprise, and GitLab**
+- Forge auto-detected from the git remote host; self-hosted vanity hosts mapped via the `forgeHosts` config key
+- Drives `gh` for GitHub / GitHub Enterprise and `glab` for GitLab — same flags, same keybindings regardless of forge
+- On GitLab, PR commands operate on merge requests; covers GitLab-specific behavior (request-changes-as-note, squash/rebase merges, push-on-create)
 
 **[🧭 TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation)**
 - Source of truth for the chord set (`g h/s/d/c/b/t/z`), the navigation stack, and back (`<` / `Esc`)

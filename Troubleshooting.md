@@ -229,6 +229,69 @@ git stash pop
 git commit -m "WIP: temporary commit"
 ```
 
+## Forge CLI Issues (GitHub / GitHub Enterprise / GitLab)
+
+`coco prs`, `coco issues`, `coco pr create`, and the `coco ui` triage views drive an external forge
+CLI. Coco [auto-detects the forge](https://github.com/gfargo/coco/wiki/Multi-Forge-Support) from the
+git remote host and uses `gh` for GitHub / GitHub Enterprise and `glab` for GitLab.
+
+### "`gh` Not Installed" or "Not Authenticated" (GitHub / GitHub Enterprise)
+
+**Symptoms:** triage views show an empty state, or `coco prs` / `coco pr create` report the `gh` CLI
+is missing or unauthenticated.
+
+**Solutions:**
+
+```bash
+# Install the GitHub CLI — https://cli.github.com/
+brew install gh          # macOS
+# See the site for Windows / Linux package instructions
+
+# Authenticate
+gh auth login
+
+# Verify
+gh auth status
+```
+
+### "`glab` Not Installed" or "Not Authenticated" (GitLab)
+
+**Symptoms:** on a GitLab remote, triage views show an empty state, or `coco prs` / `coco issues` /
+`coco pr create` report the `glab` CLI is missing or unauthenticated.
+
+**Solutions:**
+
+```bash
+# Install the GitLab CLI — https://gitlab.com/gitlab-org/cli
+brew install glab        # macOS
+# See the project page for Windows / Linux package instructions
+
+# Authenticate
+glab auth login
+
+# Verify
+glab auth status
+```
+
+### "Wrong Forge Detected" / Self-Hosted Vanity Host
+
+**Symptoms:** a self-hosted remote (e.g. `git.acme.com`) isn't recognized as GitHub or GitLab.
+
+**Solutions:**
+
+Map the host explicitly with the [`forgeHosts`](https://github.com/gfargo/coco/wiki/Config-Overview#forgehosts--self-hosted-forge-mapping)
+config key:
+
+```json
+{
+  "forgeHosts": {
+    "git.acme.com": "gitlab"
+  }
+}
+```
+
+Hosts whose name already contains `github` or `gitlab` are detected automatically and need no entry.
+
 ## Package Manager Compatibility
 
 ### pnpm ES Module Issues

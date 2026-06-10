@@ -266,15 +266,19 @@ coco changelog -a "Focus on user-facing changes"
 ## `coco pr create`
 
 Generate a PR title and body from the current branch's diff against the base branch (reusing the
-changelog generator) and open it with `gh pr create`.
+changelog generator) and open it with the matching forge CLI.
 
 ```bash
 # Generate a PR for the current branch and open it
 coco pr create
 ```
 
-coco auto-detects the base branch and whether the [`gh` CLI](https://cli.github.com/) is available.
-It refuses to run from the base branch, and exits 0 (a no-op) if a PR already exists for the branch.
+coco auto-detects the [forge](https://github.com/gfargo/coco/wiki/Multi-Forge-Support)
+(GitHub, GitHub Enterprise, or GitLab) from the git remote host, auto-detects the base branch, and
+checks whether the matching CLI is available — [`gh`](https://cli.github.com/) for GitHub /
+GitHub Enterprise, [`glab`](https://gitlab.com/gitlab-org/cli) for GitLab. On GitLab this creates a
+**merge request** and pushes the source branch automatically. It refuses to run from the base
+branch, and exits 0 (a no-op) if a PR / MR already exists for the branch.
 
 ### Options
 
@@ -495,9 +499,12 @@ See [Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI) for the full workstat
 
 ## `coco issues`
 
-List GitHub issues for the current repository — formatted table to stdout by default, with optional JSON output for scripting.
+List issues for the current repository — formatted table to stdout by default, with optional JSON output for scripting.
 
-Requires the [`gh` CLI](https://cli.github.com/) installed and authenticated.
+Works across **GitHub, GitHub Enterprise, and GitLab** — coco auto-detects the
+[forge](https://github.com/gfargo/coco/wiki/Multi-Forge-Support) from the git remote host. Requires
+the matching CLI installed and authenticated: [`gh`](https://cli.github.com/) for GitHub /
+GitHub Enterprise, [`glab`](https://gitlab.com/gitlab-org/cli) for GitLab (`glab auth login`).
 
 ```bash
 # Open issues in the current repo
@@ -524,6 +531,9 @@ coco issues --limit 50
 coco issues --json | jq '.[] | .title'
 ```
 
+The same flags and filters work on every forge. On GitLab, `--mine` / `--author @me` map to
+GitLab's `scope` filter.
+
 ### Cache control
 
 `coco issues` writes results to `~/.cache/coco/github/` (or `$XDG_CACHE_HOME/coco/github/`) with a 5-minute TTL. Triage tends to be bursty, so the cache pays for itself quickly.
@@ -543,7 +553,10 @@ The repo header tag reads `cached Ns ago` on cache hits so you can always tell w
 
 ## `coco prs`
 
-List GitHub pull requests for the current repository. Same shape as `coco issues`, with PR-specific filter knobs.
+List pull requests for the current repository. Same shape as `coco issues`, with PR-specific filter
+knobs. Works across **GitHub, GitHub Enterprise, and GitLab** — on GitLab this lists **merge
+requests**. Requires [`gh`](https://cli.github.com/) (GitHub / GitHub Enterprise) or
+[`glab`](https://gitlab.com/gitlab-org/cli) (GitLab) installed and authenticated.
 
 ```bash
 # Open PRs (default)
@@ -564,7 +577,7 @@ coco prs --refresh
 coco prs --no-cache
 ```
 
-Both commands are companion CLI entrypoints to the `g i` and `g P` triage chords inside `coco ui`. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage) for the full action key reference, filter preset cycling, and inspector hydration details.
+Both commands are companion CLI entrypoints to the `g i` and `g P` triage chords inside `coco ui`. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage) for the full action key reference, filter preset cycling, and inspector hydration details, and [Multi-Forge Support](https://github.com/gfargo/coco/wiki/Multi-Forge-Support) for forge detection and the `gh` / `glab` requirements.
 
 ## `coco init`
 

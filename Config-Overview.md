@@ -30,6 +30,30 @@ convention. Both filenames work identically.
 | `mode` | `"stdout"` \| `"interactive"` | `"stdout"` | Output destination for generated results |
 | `verbose` | `boolean` | `false` | Enable verbose logging |
 | `defaultBranch` | `string` | `"main"` | Default git branch for the repository |
+| `forgeHosts` | `Record<string, "github" \| "gitlab">` | `{}` | Map self-hosted git remote hosts to a forge when the hostname can't be auto-detected (see below) |
+
+#### `forgeHosts` — self-hosted forge mapping
+
+Coco's [forge-aware](https://github.com/gfargo/coco/wiki/Multi-Forge-Support) commands (`coco prs`,
+`coco issues`, `coco pr create`, and the `coco ui` triage views) auto-detect the forge from the git
+remote host: `github.com` → GitHub; `gitlab.com` and any host containing `gitlab` → GitLab; any host
+containing `github` → GitHub Enterprise.
+
+Self-hosted instances on a **vanity hostname** that contains neither word (e.g. `git.acme.com`)
+can't be auto-detected. Map them explicitly with `forgeHosts` — keys are hostnames, values are
+`"github"` or `"gitlab"`:
+
+```json
+{
+  "forgeHosts": {
+    "git.acme.com": "gitlab",
+    "code.internal.example": "github"
+  }
+}
+```
+
+A `"github"` mapping uses `gh` (with GitHub Enterprise host config); a `"gitlab"` mapping uses
+`glab`. Hosts that already contain `github` or `gitlab` don't need an entry.
 
 ### Conventional Commits
 
