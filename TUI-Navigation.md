@@ -6,8 +6,8 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 
 ## Mental model
 
-- **Views** are top-level destinations. There are sixteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `pull-request-triage`, `issues`, `conflicts`, `reflog`, `bisect`, `submodules`, and `changelog`.
-- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`, `g M`). Press `g` for a live which-key menu of these, or `g?` for the single-key actions in the view you're already in (see [View-keys strip](#view-keys-strip-g)).
+- **Views** are top-level destinations. There are eighteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `pull-request-triage`, `issues`, `conflicts`, `reflog`, `bisect`, `submodules`, `remotes`, `blame`, and `changelog`.
+- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`, `g M`, `g n`). Press `g` for a live which-key menu of these, or `g?` for the single-key actions in the view you're already in (see [View-keys strip](#view-keys-strip-g)).
 - **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
 - **The repo stack** (#931) nests the navigation stack one level deeper. Drilling into a submodule pushes a frame; every view inside that frame is scoped to the submodule's working directory, as if you had launched `coco ui` from there. Esc / `<` pops the frame when you're at the root of its view stack — and the header shows a `coco › vendor/lib   ← esc` breadcrumb so the level you're on is always visible.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
@@ -21,7 +21,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Status | `g s` | Working-tree files (staged/unstaged/untracked) with stage/unstage/revert. |
 | Diff | `g d` | Hunks of the currently-selected commit (from history) or worktree file (from status). |
 | Compose | `g c` | Full-screen commit draft editor with summary/body cursors, AI draft, hook feedback. |
-| Branches | `g b` | Local branches with divergence info; checkout/delete/create-PR via workflow keys. |
+| Branches | `g b` | Local branches with divergence info; checkout/delete/create-PR via workflow keys; `r` rebases the current branch onto the selected ref (#0.71 — non-interactive, confirms, guards self-rebase / detached HEAD). |
 | Tags | `g t` | Tag list. |
 | Stash | `g z` | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop. *(`g s` is reserved for status, hence `g z`. `gZ` *creates* a stash from any view.)* |
 | Worktrees | `g w` | Linked worktrees with current/dirty markers; remove via `W`. |
@@ -31,7 +31,9 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Conflicts | `g x` | Conflict resolution helper view, available during merge / rebase / cherry-pick / revert. Per-row keys `s` stage / `u` theirs / `U` ours / `o` edit / `C` continue. |
 | Reflog | `g r` | Chronological recovery log — every HEAD movement (commit / checkout / merge / reset / etc.) with relative time, action, hash, and message. `Enter` drills into the diff for the entry's hash; `c` checks out the entry (detaches HEAD), `Z` resets HEAD to it (soft / mixed / hard prompt), `B` creates a branch at it — reset and branch reuse the history-view workflows. |
 | Bisect | `g B` | Bisect workflow surface (#784). Capital B disambiguates from `g b` (branches). Shows the current candidate, the parsed decision log, and the four action keys: `g` good / `b` bad / `s` skip / `x` reset. |
-| Submodules | `g M` | Registered submodules (#932) with name, pinned sha, tracking branch, and clean/modified/uninitialized/conflicted state. `Enter` drills into the cursored submodule. Capital M disambiguates from `g m` (compare-base mark). |
+| Submodules | `g M` | Registered submodules (#932) with name, pinned sha, tracking branch, and clean/modified/uninitialized/conflicted state. `Enter` drills into the cursored submodule. `i` init / `u` update (`--init`) / `s` sync the cursored submodule (#0.71). Capital M disambiguates from `g m` (compare-base mark). |
+| Remotes | `g n` | Configured remotes with their fetch / push URLs (#0.71). `a` add (prompts for `name url`), `e` set-url for the cursored remote, `x` remove\*, `p` prune\*, `y` yank URL. (\* remove / prune confirm first; `n` for network, since `g r` is reflog.) |
+| Blame | `b` (from status) | Per-file `git blame` drill-down (#0.71). Press `b` on a file in the status view; shows a dimmed `<shorthash> <author>` gutter per line, fetched on demand and windowed so large files stay responsive. `j`/`k` move, `Esc` back. |
 | Changelog | `L` | Full-screen AI-generated changelog for the current branch (#914). Reached via `L` from history or branches rather than a `g`-prefixed chord. Per-branch cache; `r` regenerates, `y` yanks, `E` opens in `$EDITOR`, `c` kicks off create-PR seeded with the content. |
 
 `g g` is a separate chord that jumps to the **first commit** in the active history list — it pre-dates the view chords. `g H` (uppercase) on a diff view applies the cursored hunk to the index (companion to bare `H` which applies to the worktree). `g T` (uppercase) on the history view opens a new-tag prompt rooted at the cursored commit.
