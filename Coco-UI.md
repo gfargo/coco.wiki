@@ -53,9 +53,9 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Status | `g s` | `--view status` | Select changed files, stage/unstage, revert with confirmation. |
 | Diff | `g d` | `--view diff` | Inspect the selected commit or worktree file diff with hunk navigation and staging. Toggle unified ↔ side-by-side with `d`. |
 | Compose | `g c` | — | Full-screen commit draft editor with summary/body cursors, AI draft, and hook feedback. |
-| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0 and highlighted in green. Checking out a branch that's already checked out in another worktree raises a prompt to switch to that worktree (`y`), remove it and check out here (`r`), or remove it and delete the branch (`x`). |
+| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0 and highlighted in green. Checking out a branch that's already checked out in another worktree raises a prompt to switch to that worktree (`s`), remove it and check out here (`r`), or remove it and delete the branch (`x`). Mark (`x`) or range-select (`v`) multiple branches and `D` batch-deletes them (#1361, 0.81.0). |
 | Tags | `g t` | — | List tags. |
-| Stash | `g z` | — | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; full detail in the inspector preview. `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop; `:` palette adds staged-only / keep-index variants. (`gs` is reserved for status, so stash uses `gz`. **`gZ`** *creates* a stash from any view.) |
+| Stash | `g z` | — | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; full detail in the inspector preview. `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop; `:` palette adds staged-only / keep-index variants. (`gs` is reserved for status, so stash uses `gz`. **`gZ`** *creates* a stash from any view.) Mark (`x`) or range-select (`v`) multiple stashes and `X` batch-drops them, oldest-safe order handled for you (#1361, 0.81.0). |
 | Worktrees | `g w` | — | List linked worktrees with current/dirty markers; remove via `W`. |
 | Pull request | `g p` | — | Dedicated PR action panel for the **current branch**: header, checks table, reviews summary, body preview. Action keys: `m` merge, `x` close, `a` approve, `R` request changes, `c` comment, `O` open in browser. |
 | PR triage | `g P` | — | Multi-PR triage list with filter cycling and per-row actions. Distinct from `g p` (single, current branch); capital P targets the cursored PR by number. See [Issue & PR Triage](https://github.com/gfargo/coco/wiki/Issue-PR-Triage). |
@@ -194,7 +194,7 @@ For the navigation model (chords, back, palette, search, help, breadcrumb, theme
 | `1`–`5` | Jump to sidebar tab |
 | `Enter` | Open the diff for the selected commit (history) or file (status), checkout (branches), open diff (stash), drill in (sidebar tab) |
 | `Space` | Stage/unstage the selected file or hunk (status/diff) |
-| `z` | Revert the selected file or hunk after confirmation |
+| `z` | Revert the selected file or hunk after confirmation. Falls through to **global undo** (0.81.0) — a reflog-powered inverse of the last git operation — everywhere there's no file/hunk to revert. See [TUI Navigation → One-keystroke workflows](https://github.com/gfargo/coco/wiki/TUI-Navigation#one-keystroke-workflows-not-view-jumps) for the full undo behavior. |
 | `y` / `Y` | Yank cursored identifier (commit hash, branch, tag, stash ref, file path) to the system clipboard |
 | `O` | Open the cursored entity in the browser (commit on history; PR / repo elsewhere) |
 | `r` | Refresh repository context |
@@ -205,7 +205,7 @@ History view actions all route through y-confirm or a mode prompt — none fire 
 
 | Key | Action |
 |-----|--------|
-| `c` | Cherry-pick the cursored commit |
+| `c` | Cherry-pick the cursored commit. With an active `v`-range (#1361, 0.81.0), cherry-picks the whole span as one `git cherry-pick oldest^..newest` instead of a per-commit loop. |
 | `R` | Revert the cursored commit (`git revert --no-edit`) |
 | `Z` | Reset to the cursored commit. Opens a soft / mixed / hard mode prompt; recovery instructions surface in the status line for `--hard`. |
 | `i` | Start an interactive rebase from the cursored commit's parent (`git rebase -i <sha>^`). Lowercase `i` so the global `I` ai-commit-summary stays reachable. |
@@ -313,9 +313,11 @@ Most prompts are single-line (`Enter` submits). Two are multi-line: `pr-comment`
 |-----|--------|
 | `Enter` | Insert a newline (does not submit) |
 | `Ctrl+D` | Submit |
-| `Esc` | Cancel |
+| `Esc` | Two-stage (0.81.0): with text typed, clears the buffer without closing the prompt. On an already-empty buffer, closes the prompt (same contract filter / palette / theme-picker already use). |
 | `Backspace` | Delete the previous character (including newlines) |
 | `Ctrl+U` | Clear the entire buffer |
+
+The two-stage `Esc` matters most here: a half-written PR review body is expensive to lose to a reflexive `Esc`, so the first press only clears the text — you get a second chance before the prompt actually closes.
 
 ### Workflow actions
 

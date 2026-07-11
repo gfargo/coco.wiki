@@ -464,7 +464,15 @@ coco log --since "2026-04-01" --until "2026-04-30"
 
 # Filter by changed path
 coco log --path src --path README.md
+
+# Pickaxe: commits that changed the occurrence count of a string (git log -S)
+coco log --pickaxe useState
+
+# Grep-diff: commits whose patch matches a regex (git log -G)
+coco log --grep "^export function"
 ```
+
+> `--pickaxe` and `--grep` (0.81.0) are the CLI counterparts of the interactive TUI's `S:`/`G:` filter prefixes (see [Interactive TUI](#interactive-tui) below).
 
 ### Interactive TUI
 

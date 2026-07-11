@@ -7,8 +7,8 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 ## Mental model
 
 - **Views** are top-level destinations. There are eighteen: `history`, `status`, `diff`, `compose`, `branches`, `tags`, `stash`, `worktrees`, `pull-request`, `pull-request-triage`, `issues`, `conflicts`, `reflog`, `bisect`, `submodules`, `remotes`, `blame`, and `changelog`.
-- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`, `g M`, `g n`). Press `g` for a live which-key menu of these, or `g?` for the single-key actions in the view you're already in (see [View-keys strip](#view-keys-strip-g)).
-- **The navigation stack** remembers where you came from. Pressing `<` or `Esc` pops back. Going `history → diff → compose → back` returns to diff, then back again returns to history.
+- **Chords** jump you between views. They start with `g`, followed by a single key (`g h`, `g s`, `g d`, `g c`, `g b`, `g t`, `g z`, `g w`, `g p`, `g P`, `g i`, `g x`, `g r`, `g B`, `g M`, `g n`). Chords **replace** the top of the navigation stack rather than pushing onto it, so jumping laterally between top-level views never grows the stack (0.81.0). Press `g` for a live which-key menu of these, or `g?` for the single-key actions in the view you're already in (see [View-keys strip](#view-keys-strip-g)).
+- **The navigation stack** remembers how you drilled in. Pressing `<` or `Esc` pops back one level. Because chords replace rather than push, `g s → g b → g z → g d` is still just one level deep — `Esc` from there returns you to wherever you were before the first chord, not back through `gz → gb → gs`. Contextual drill-ins (`Enter` on a commit, `e`/`c` into compose — see [Contextual transitions](#contextual-transitions)) still push, so `history → Enter → diff → e → compose → Esc` unwinds one hop at a time: compose → diff → history.
 - **The repo stack** (#931) nests the navigation stack one level deeper. Drilling into a submodule pushes a frame; every view inside that frame is scoped to the submodule's working directory, as if you had launched `coco ui` from there. Esc / `<` pops the frame when you're at the root of its view stack — and the header shows a `coco › vendor/lib   ← esc` breadcrumb so the level you're on is always visible.
 - **Selection state survives navigation.** The selected commit, selected branch, selected stash, and current compose draft are all preserved when you jump away and come back.
 - **The chrome adapts.** A `›`-separated breadcrumb in the header reflects the navigation stack; the footer's right-side global slot stays the same across views; help and palette read the active view to show the right scope.
@@ -51,6 +51,9 @@ A few uppercase keys kick off workflows that span multiple views. These aren't c
 | `I` | compose / status / diff | Generate an AI commit draft from the staged set. Press `Esc` while the draft is loading to cancel; press `R` afterwards to accept a pending draft when one is staged over user-typed content. See [Coco UI → Compose surface](https://github.com/gfargo/coco/wiki/Coco-UI#manual--ai-commit-flow) for the streaming preview and pending-draft details. |
 | `B` | history (on a commit) | **Create a branch** rooted at the cursored commit (`git switch -c`). |
 | `+` | branches view / sidebar branches tab | **Create a branch** from HEAD (`git switch -c`). |
+| `z` | any view, as a fallback (0.81.0) | **Global undo** — reflog-powered inverse of the last git operation. Only fires when nothing more specific claims `z` first (see note below). |
+
+> **`z` is context-routed, not a second binding.** `z` already means "revert the selected file or hunk" on the status and diff views (see [Coco UI → Generic](https://github.com/gfargo/coco/wiki/Coco-UI#generic-every-view)) — that behavior is unchanged. Global undo is what `z` falls through to everywhere else, or on status/diff when nothing is selected to revert. It inspects the reflog tip, describes the last operation in the confirm panel (e.g. *"Undo commit (fix: the thing)"*), and on `y` runs the inverse: a `checkout` entry switches back to the previous branch; everything else (commit, reset, rebase, merge, cherry-pick, revert, pull) runs `git reset --hard HEAD@{1}`. Refuses to run while another operation (merge/rebase/etc.) is already in progress. This is lazygit's `z` undo, generalized from Coco's earlier stash-only undo-drop (`u` on the stash view, still separate and unaffected).
 
 ## Going back
 
@@ -102,6 +105,30 @@ History:   ↑/↓ move     · enter compare · m clear · esc back
 ```
 
 Outside the compare flow, `m` is unbound on those views except the dedicated PR view (where it triggers `merge`).
+
+### Multi-select and batch operations (#1361)
+
+Batch-act on several branches, stashes, or a run of commits in one confirm instead of repeating a single-item action N times. (0.81.0)
+
+| Key | Action |
+|-----|--------|
+| `x` | Toggle a mark on the cursored item and auto-advance to the next row. |
+| `v` | Anchor a range at the cursor; `j`/`k` extend it. `v` again clears it. |
+| `Esc` | Two-stage: first clears the range anchor (if active), second clears marks. |
+
+Marks and a range anchor are mutually exclusive **per view** — starting a range drops any marks, and marking an item drops an active range. They're alternatives (build a set with `x`, or define a span with `v`), not layers.
+
+Where it applies:
+
+| View | Marks / range | Batch action |
+|------|----------------|--------------|
+| Branches (`g b`) | `x` marks or `v` range | `D` batch-deletes. Confirm panel pluralizes exactly ("3 branches: a, b, c" / "+N more"). |
+| Stash (`g z`) | `x` marks or `v` range | `X` batch-drops, in descending `stash@{N}` order regardless of mark order — dropping `stash@{0}` renumbers every later entry, so order matters for correctness; Coco handles it for you. |
+| History (`g h`) | `v` range only — **no marks.** A contiguous run is what "select several commits" naturally means. | `c` cherry-picks the whole span as one `git cherry-pick oldest^..newest`, instead of a per-commit loop. |
+
+On a partial batch failure, the attempted set freezes into marks so a retry (once you've fixed whatever refused) targets exactly what failed, not the whole batch again.
+
+> **`v` is also the narrow-terminal sidebar peek** (see [Footer](#footer)) — an unrelated binding scoped to terminals under ~100 columns. On branches / stash / history at normal width, `v` means range-anchor; the two never collide because the peek only engages when the layout has actually folded to a single pane.
 
 ### Bisect (#784)
 
@@ -163,12 +190,16 @@ Behind the scenes, palette execution maps each command id to the same events the
 
 `/` opens filter mode in the active view:
 
-- **History:** ranked fuzzy matching across hash, date, author, message, and refs.
+- **History:** ranked fuzzy matching across hash, date, author, message, and refs. Four prefixes re-run `git log` server-side instead of filtering the loaded window client-side:
+  - `path:<spec>` — commits touching a path (e.g. `path:src/foo`).
+  - `author:<name>` — commits by a given author (e.g. `author:alice`).
+  - `S:<token>` — pickaxe (0.81.0): commits that changed the *occurrence count* of a literal string (`git log -S`).
+  - `G:<regex>` — grep-diff (0.81.0): commits whose patch matches a regex (`git log -G`).
 - **Branches:** substring match on branch names and upstreams.
 - **Tags:** substring match on tag names and subjects.
 - **Stash:** substring match on stash refs and messages.
 
-While filtering, the active view's header shows `N/M` totals plus the filter text (`5/12 local | filter: feat`). `Ctrl+U` clears, `Esc` or `Enter` exits filter mode.
+While filtering, the active view's header shows `N/M` totals plus the filter text (`5/12 local | filter: feat`). `Ctrl+U` clears, `Esc` or `Enter` exits filter mode. The four server-side history prefixes re-fetch on `Enter`; the footer's active-filter indicator shows exactly what ran (e.g. `-Sfoo`, `-Gfoo.*bar`) so you can tell a server-side filter from a plain client-side one.
 
 In other views (`diff`, `compose`, `status`), `/` opens filter mode but the surface doesn't currently apply it — typing closes the filter without effect. That's a polish opportunity for a follow-up; track it via the wiki/issue tracker.
 
@@ -233,9 +264,19 @@ The breadcrumb is purely informational — there's no clickable navigation throu
 
 The shell architecture landed in v0.34.0 (TUI shell epic, [#747](https://github.com/gfargo/coco/issues/747)). The releases since have layered on a navigable, action-rich workstation. Highlights worth knowing if you came from an earlier version:
 
+### v0.81.0 — global undo, multi-select, pickaxe search, confirmation cleanup
+
+- **Global undo.** `z` falls through to a reflog-powered undo of the last git operation when nothing more specific claims it — see [One-keystroke workflows](#one-keystroke-workflows-not-view-jumps).
+- **Multi-select & batch operations.** Mark or range-select branches, stashes, and commit spans and act on all of them in one confirm — see [Multi-select and batch operations](#multi-select-and-batch-operations-1361).
+- **Pickaxe & grep-diff search.** New `S:<token>` and `G:<regex>` filter prefixes join `path:`/`author:` for server-side commit-content search — see the [Search (`/`) section](https://github.com/gfargo/coco/wiki/TUI-Navigation#search-) below.
+- **`y` is now reserved exclusively for confirming destructive actions**, everywhere. The one exception — the worktree-conflict prompt's "switch to that worktree" option — moved to `s`.
+- **Two-stage `Esc` now protects every multi-line input prompt** (PR comments, review bodies), matching the filter/palette/theme-picker contract: first `Esc` clears typed text, second `Esc` closes.
+- **`g`-chords replace the top of the navigation stack instead of pushing** — see the updated [Mental model](#mental-model) above. `Esc` after any run of chords always returns exactly one level.
+- Status-line navigation echoes (e.g. *"jumped to ..."*) now clear on your next keystroke instead of persisting until something else overwrites them.
+
 ### v0.62.x — workstation readability tweaks
 
-- **Worktree-aware checkout conflicts.** Checking out a branch that's already checked out in another worktree no longer dead-ends on git's raw `already checked out at <path>`. Coco names the branch + worktree and offers `y` (switch to that worktree — opens it as a nested repo frame), `r` (remove that worktree and check out here — refused/warned if it's dirty), or `x` (remove the worktree and delete the branch). (0.62.4)
+- **Worktree-aware checkout conflicts.** Checking out a branch that's already checked out in another worktree no longer dead-ends on git's raw `already checked out at <path>`. Coco names the branch + worktree and offers `s` (switch to that worktree — opens it as a nested repo frame), `r` (remove that worktree and check out here — refused/warned if it's dirty), or `x` (remove the worktree and delete the branch). (0.62.4; the switch key moved from `y` to `s` in 0.81.0 — see below — so `y` means "confirm the dangerous option" everywhere, with no exceptions)
 - **Stash view is an aligned table.** The stash list is now a real table — a dim column header over aligned columns (`ref · age · branch · files · message`), metadata dim, the message filling the remainder and tail-truncated, numeric columns right-aligned. Rows fit the panel exactly (no wrapping), and on narrow terminals the columns the inspector preview already shows are shed in priority order (branch → age → file count) before the message is squeezed. (0.62.3)
 - **The checked-out branch is highlighted in green.** Its name renders in the theme's `success` colour (matching the green `*` HEAD marker) in both the Branches view and the sidebar Branches tab; the colour yields to the selection highlight on the focused row, and `NO_COLOR` themes fall back to the `*` glyph. (0.62.3)
 - **Inline spinner on branch checkout.** Checking out a branch now shows the same per-row pending spinner as a delete, instead of blanking the list behind a "loading branches…" placeholder. Deleting a branch that's checked out in another worktree now explains which worktree to free up rather than dead-ending on git's raw error. (0.62.2)
