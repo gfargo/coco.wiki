@@ -16,6 +16,32 @@ This matches lazygit / tig / gitui (bare invocation opens the UI) and stops fres
 
 **To generate a commit, call the subcommand explicitly:** `coco commit`. Scripts and aliases using `coco commit` are unaffected. To restore the legacy "bare `coco` = commit" behavior, pass `--commit` or set `COCO_DEFAULT=commit`.
 
+## `coco agent` and `coco mcp`
+
+Expose commit drafting, review, changelog, and recap as strict machine-facing operations.
+
+```bash
+# Print protocol-v1 request/response schemas
+coco agent schema --task review
+
+# Run one operation from a JSON file or stdin
+coco agent commit-draft --input request.json --repo /work/project
+cat request.json | coco agent changelog --input - --repo /work/project
+
+# Start a local stdio MCP server bound to one repository
+coco mcp --repo /work/project
+```
+
+The agent CLI emits versioned JSON only. The MCP server registers `coco_commit_draft`,
+`coco_review`, `coco_changelog`, and `coco_recap`; all four generate structured data without
+creating commits, writing repository files, posting comments, or mutating a forge. Both transports
+accept staged/branch/range repository sources or caller-supplied patches, file summaries, and
+consolidated summaries.
+
+See [Agent CLI and MCP](https://github.com/gfargo/coco/wiki/Agent-CLI-and-MCP) for installation,
+client configuration, every parameter and response schema, safety boundaries, local analytics,
+examples, cancellation, and error codes.
+
 ## `coco commit`
 
 Generates commit messages based on staged changes with intelligent commitlint integration.
@@ -641,7 +667,7 @@ config needs attention.
 resolves to under the active preference.
 
 When usage recording is enabled, it also prints aggregated token and latency usage **by task,
-model, and repo** from a cross-run ledger. As of `0.69` recording is **opt-out and local-only**:
+model, invocation surface, and repo** from a cross-run ledger. As of `0.69` recording is **opt-out and local-only**:
 the first interactive run defaults it on after a one-time notice, `coco init` asks, and the data
 never leaves your machine (it records no prompt, diff, or code content). Opt out anytime with
 `coco init`, `telemetry.usage: false`, or `COCO_USAGE_LOG=0`. See
@@ -654,10 +680,10 @@ for the full story. Add `--json` for machine-readable output (it includes a `byR
 # Just the routing profile (works with no usage history)
 coco doctor --cost
 
-# Routing profile plus aggregated usage by task, model, and repo
+# Routing profile plus aggregated usage by task, model, surface, and repo
 coco doctor --cost
 
-# Machine-readable (includes byRepo)
+# Machine-readable (includes bySurface and byRepo)
 coco doctor --cost --json
 
 # Delete the local usage-stats ledger

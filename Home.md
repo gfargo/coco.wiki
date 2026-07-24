@@ -49,6 +49,12 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Performance optimization techniques
 - Integration with development tools
 
+**[🤖 Agent CLI and MCP](https://github.com/gfargo/coco/wiki/Agent-CLI-and-MCP)**
+- Call commit-draft, review, changelog, and recap through versioned JSON/stdin or local stdio MCP
+- Discover strict input/output schemas and four read-only generation tools
+- Supply staged changes, safe Git ranges, patches, file summaries, or consolidated context
+- Understand repository-root isolation, untrusted-input handling, cancellation, and privacy-safe local usage analytics
+
 **[🖥️ Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI)**
 - Use `coco ui` as a GitKraken-style terminal Git workstation
 - Sixteen top-level views (history, status, diff, compose, branches, tags, stash, worktrees, pull-request, pull-request-triage, issues, conflicts, reflog, bisect, submodules, changelog) with chord-driven navigation

@@ -507,6 +507,57 @@ coco commit --verbose
 npm update -g git-coco
 ```
 
+## Agent CLI and MCP Issues
+
+For the complete request schema, client setup, safety model, and error-code reference, see
+[Agent CLI and MCP](https://github.com/gfargo/coco/wiki/Agent-CLI-and-MCP).
+
+### "MCP Server Shows No Tools" or Fails to Start
+
+**Solutions:**
+
+```bash
+# Verify the binary and repository outside the MCP client
+command -v coco
+git -C /absolute/path/to/repository rev-parse --show-toplevel
+coco mcp --repo /absolute/path/to/repository
+```
+
+Use absolute paths in the client's stdio configuration, then reconnect the server. If the client
+advertises filesystem roots, ensure the repository is inside an allowed root.
+
+### `REPOSITORY_OUTSIDE_ROOT` or `REPOSITORY_MISMATCH`
+
+One MCP process is bound to one normalized Git root. Add that repository to the client's workspace
+roots, omit `repo` from individual tool inputs, or configure a separate server process for each
+repository.
+
+### `UNSAFE_SOURCE` or `UNSAFE_OPTION`
+
+MCP will not inspect a worktree in a way that can invoke repository-defined clean filters, and it
+never enables repository-defined prompts or executable commitlint configuration. Use staged
+changes, a branch/range, or supply a patch/summary. Only the one-shot agent CLI can explicitly set
+`trustRepositoryConfig: true` for a trusted repository.
+
+### `INVALID_INPUT`, `CONTEXT_TOO_LARGE`, or Empty Agent Output
+
+Print the current protocol-v1 schema and validate the JSON before invoking the operation:
+
+```bash
+coco agent schema --task review > review-schema.json
+jq . request.json
+```
+
+Unknown fields are rejected. Supplied context is capped at 2 MiB; consolidate large changes into a
+summary plus affected-file list.
+
+### Local Usage Analytics for Agent/MCP Calls
+
+Machine transports do not prompt or change preferences. They honor an existing `telemetry.usage`
+setting or `COCO_USAGE_LOG`. Review metadata-only records by task/model/surface/repo with
+`coco doctor --cost`; disable with `COCO_USAGE_LOG=0`; delete with `coco doctor --clear`. Prompts,
+diffs, source code, generated responses, and API keys are never recorded.
+
 ## Performance Issues
 
 ### "Slow Response Times"
