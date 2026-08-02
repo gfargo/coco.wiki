@@ -165,7 +165,7 @@ The `service` object configures the AI provider and model settings:
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `service.provider` | `"openai"` \| `"anthropic"` \| `"ollama"` \| `"gemini"` \| `"mistral"` \| `"azure"` \| `"bedrock"` | - | AI provider to use |
+| `service.provider` | `"openai"` \| `"anthropic"` \| `"ollama"` \| `"gemini"` \| `"mistral"` \| `"azure"` \| `"bedrock"` \| `"deepseek"` \| `"groq"` \| `"xai"` \| `"together"` \| `"fireworks"` \| `"openrouter"` \| `"lmstudio"` \| `"vllm"` | - | AI provider to use |
 | `service.model` | `string` \| `"dynamic"` | - | Model name, or `"dynamic"` for task-based routing |
 | `service.tokenLimit` | `number` | `4096` | Maximum tokens per request (default raised from `2048` to match the canonical service configs in `langchain/utils.ts`) |
 | `service.temperature` | `number` | `0.4` | Randomness (0.0–1.0). Lower is more deterministic. |
@@ -175,10 +175,55 @@ The `service` object configures the AI provider and model settings:
 | `service.maxParsingAttempts` | `number` | `3` | Maximum schema parsing retry attempts (increase for Ollama) |
 | `service.baseURL` | `string` | provider default | Custom base URL for OpenAI-compatible APIs (e.g. OpenRouter, Azure) |
 | `service.endpoint` | `string` | `http://localhost:11434` | Ollama server URL (Ollama only) |
+| `service.promptCache` | `boolean` | `false` | Enable server-side prompt caching (Anthropic today; OpenAI/Azure cache automatically). Reduces cost on repeated stable prefixes. Silently ignored on unsupported providers. |
+| `service.reasoningEffort` | `"minimal"` \| `"low"` \| `"medium"` \| `"high"` | provider default | Reasoning/thinking effort for providers with graded reasoning (OpenAI, Azure, Gemini, Anthropic). Trades cost/latency for answer quality. Silently ignored on other providers. |
 | `service.authentication` | `object` | - | Authentication config (see below) |
 | `service.requestOptions.timeout` | `number` | - | Request timeout in milliseconds |
 | `service.requestOptions.maxRetries` | `number` | - | Maximum request retries |
 | `service.fields` | `object` | - | Provider-specific extra options forwarded to the LangChain client |
+
+#### OpenAI-Compatible Provider Presets (0.85+)
+
+Eight new provider identifiers share the OpenAI chat-completions contract: `deepseek`, `groq`, `xai`, `together`, `fireworks`, `openrouter`, `lmstudio`, `vllm`. Each has a default `baseURL` and env-var for the API key, so you can switch providers by changing `service.provider` and `service.model` without manually setting `baseURL`.
+
+```json
+{
+  "service": {
+    "provider": "groq",
+    "model": "llama-3.3-70b-versatile",
+    "authentication": { "type": "APIKey", "credentials": { "apiKey": "" } }
+  }
+}
+```
+
+Or via environment variable: `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `XAI_API_KEY`, `TOGETHER_API_KEY`, `FIREWORKS_API_KEY`, `OPENROUTER_API_KEY`. `lmstudio` and `vllm` default to localhost and need no key.
+
+`coco init` offers these as selectable presets. See also [Using OpenRouter](https://github.com/gfargo/coco/wiki/Using-OpenRouter).
+
+#### Budget and Cost Tracking (0.85+)
+
+A monthly spend guardrail checked against the local usage ledger:
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `telemetry.budget.monthlyUsd` | `number` | unset (disabled) | Monthly estimated-spend cap in USD. Leave unset to disable. `0` means "warn on any priced spend". |
+| `telemetry.budget.warnAtPercent` | `number` | `80` | Percentage of `monthlyUsd` at or above which `coco doctor` warns |
+
+This is **advisory only**: coco never blocks or throttles a call because of it. The check is a no-op unless usage recording is enabled (`telemetry.usage` or `COCO_USAGE_LOG`), since there's no ledger to sum.
+
+```json
+{
+  "telemetry": {
+    "usage": true,
+    "budget": {
+      "monthlyUsd": 25,
+      "warnAtPercent": 80
+    }
+  }
+}
+```
+
+`coco doctor --cost` now reports dollar-denominated estimated cost per task and model, using per-model pricing data (as of 2026-07) covering OpenAI, Anthropic, Google, and Mistral.
 
 #### Opt-in Fast Paths (lossy)
 

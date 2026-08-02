@@ -690,6 +690,127 @@ coco doctor --cost --json
 coco doctor --clear
 ```
 
+## `coco watch`
+
+Monitor the working tree for changes and re-run a generation task (review, commit draft, or both) on each debounced save. Acts as a background reviewer or live commit-message preview.
+
+```bash
+# Continuous code review (default)
+coco watch
+
+# Keep a commit-message draft current
+coco watch --draft --staged --conventional
+
+# Run both review and draft
+coco watch --review --draft
+
+# One pass and exit (CI-friendly)
+coco watch --once --json
+
+# Cost control: at most one LLM call per minute
+coco watch --interval 60000
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--review` | `true` (when neither given) | Re-run a code review on each settle |
+| `--draft` | `false` | Keep a commit-message draft current |
+| `--staged` | `false` | Watch staged changes only |
+| `--conventional` | `false` | Constrain `--draft` to Conventional Commits |
+| `--language <lang>` | config | Output language |
+| `--interval <ms>` | `15000` | Minimum ms between LLM calls |
+| `--debounce <ms>` | `500` | Ms after last fs event before treating change set as settled |
+| `--once` | `false` | Run one pass and exit |
+| `--json` | `false` | Emit line-delimited JSON events |
+
+Content-digest guard: unchanged diffs (touch-saves, formatting-only) never trigger an LLM call regardless of the interval. See [Coco Watch](https://github.com/gfargo/coco/wiki/Coco-Watch) for the full guide.
+
+## `coco blame`
+
+Run `git blame` with optional AI-powered explanation of why each range was introduced.
+
+```bash
+# Standard blame (no API key needed)
+coco blame src/index.ts
+
+# Blame a line range
+coco blame src/index.ts --lines 10:50
+
+# Ask the LLM to explain the introducing commits
+coco blame src/index.ts --lines 10:50 --explain
+
+# JSON output
+coco blame src/index.ts --explain --json
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `<file>` (positional) | required | Repo-relative path |
+| `--lines <range>` | entire file | 1-based inclusive: `"10:20"`, `"10:"`, or `"10"` |
+| `--explain` | `false` | Send blamed commits to the LLM for explanation |
+| `--json` | `false` | Machine-readable output |
+
+Cost guardrails: `--explain` caps at 400 lines / 25 commits per invocation. See [Coco Blame](https://github.com/gfargo/coco/wiki/Coco-Blame) for details.
+
+## `coco lint`
+
+Audit commit history against commitlint rules. Exits non-zero when any commit violates, suitable as a CI gate.
+
+```bash
+# Lint current branch vs. main
+coco lint
+
+# Lint since a specific ref
+coco lint --since origin/main
+
+# Lint an explicit range
+coco lint --range abc123..def456
+
+# Fail on warnings too
+coco lint --severity warning
+
+# Auto-fix via AI reword + rebase
+coco lint --fix
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--since <ref>` | — | Lint `<ref>..HEAD` |
+| `--range <range>` | — | Explicit range |
+| `--fix` | `false` | Reword non-conforming subjects via LLM + rebase (mutates history) |
+| `--force` | `false` | With `--fix`: override safety guards |
+| `--severity` | `error` | Exit non-zero at this level (`error` or `warning`) |
+| `--language <lang>` | config | Language for reworded subjects |
+| `--json` | `false` | Machine-readable output |
+
+See [Coco Lint](https://github.com/gfargo/coco/wiki/Coco-Lint) for the full guide including `--fix` safety guards.
+
+## `coco issues create`
+
+Open a new issue on the detected forge, optionally pre-filled from a `coco review` finding.
+
+```bash
+# Create with explicit title/body
+coco issues create --title "Fix login timeout" --body "The session expires..."
+
+# Draft from a review finding
+coco review --json | coco issues create --from-review -i
+
+# Dry run
+coco issues create --title "Add tests" --dry-run
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--title <string>` | — | Issue title |
+| `--body <string>` | — | Issue body |
+| `--from-review` | `false` | Draft from `coco review --json` on stdin |
+| `-i`, `--interactive` | `false` | Review/edit before creating |
+| `--dry-run` | `false` | Print without creating |
+| `--json` | `false` | Emit `{ title, body }` as JSON |
+
+Works across GitHub, GitLab, Bitbucket Cloud, and Gitea. See [Coco Issues Create](https://github.com/gfargo/coco/wiki/Coco-Issues-Create) for the full guide.
+
 ## Global Options
 
 These options work with **all commands** — they're inherited at the yargs root, so any subcommand sees them:

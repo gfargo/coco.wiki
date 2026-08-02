@@ -50,9 +50,11 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Integration with development tools
 
 **[🤖 Agent CLI and MCP](https://github.com/gfargo/coco/wiki/Agent-CLI-and-MCP)**
-- Call commit-draft, review, changelog, and recap through versioned JSON/stdin or local stdio MCP
-- Discover strict input/output schemas and four read-only generation tools
+- Call commit-draft, review, changelog, recap, and condense-diff through versioned JSON/stdin or local stdio MCP
+- Discover strict input/output schemas, five generation tools, four repository resources, and five prompt templates
 - Supply staged changes, safe Git ranges, patches, file summaries, or consolidated context
+- Progress notifications stream to MCP clients during long generations
+- Convention-file injection reads AGENTS.md and .kiro/steering/ when the caller trusts repository config
 - Understand repository-root isolation, untrusted-input handling, cancellation, and privacy-safe local usage analytics
 
 **[🖥️ Coco UI](https://github.com/gfargo/coco/wiki/Coco-UI)**
@@ -80,10 +82,10 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 - Works across GitHub, GitHub Enterprise, and GitLab — see [Multi-Forge Support](https://github.com/gfargo/coco/wiki/Multi-Forge-Support)
 
 **[🌐 Multi-Forge Support](https://github.com/gfargo/coco/wiki/Multi-Forge-Support)**
-- `coco prs`, `coco issues`, `coco pr create`, and the full `coco ui` triage workstation run against **GitHub, GitHub Enterprise, and GitLab**
+- `coco prs`, `coco issues`, `coco pr create`, and the full `coco ui` triage workstation run against **GitHub, GitHub Enterprise, GitLab, Bitbucket Cloud, Bitbucket Server/DC, and Gitea**
 - Forge auto-detected from the git remote host; self-hosted vanity hosts mapped via the `forgeHosts` config key
-- Drives `gh` for GitHub / GitHub Enterprise and `glab` for GitLab — same flags, same keybindings regardless of forge
-- On GitLab, PR commands operate on merge requests; covers GitLab-specific behavior (request-changes-as-note, squash/rebase merges, push-on-create)
+- Drives `gh` for GitHub/GHE, `glab` for GitLab, and Node `fetch` for Bitbucket and Gitea (no CLI binary needed)
+- CI checks tab with re-run and auto-merge, draft-to-ready transitions, PR reopen
 
 **[🧭 TUI Navigation](https://github.com/gfargo/coco/wiki/TUI-Navigation)**
 - Source of truth for the chord set (`g h/s/d/c/b/t/z`), the navigation stack, and back (`<` / `Esc`)
@@ -123,8 +125,24 @@ New to `coco`? Start here for a complete walkthrough from installation to your f
 
 **[📋 Command Reference](https://github.com/gfargo/coco/wiki/Command-Reference)**
 - Complete reference for all commands and flags
-- Includes `commit`, `commit split`, `amend`, `pr create`, `changelog`, `recap`, `review`, `log`, `ui`, `issues`, `prs`, and `init`
+- Includes `commit`, `commit split`, `amend`, `pr create`, `changelog`, `recap`, `review`, `log`, `ui`, `watch`, `blame`, `lint`, `issues`, `issues create`, `prs`, and `init`
 - Common workflows and output mode examples
+
+**[👁️ Coco Watch](https://github.com/gfargo/coco/wiki/Coco-Watch)**
+- `coco watch` monitors your working tree and re-runs review or commit-draft on each debounced save
+- Content-digest guard skips unchanged diffs; `--interval` floors LLM call frequency for cost control
+- NDJSON event stream for editor integration
+
+**[🔍 Coco Blame](https://github.com/gfargo/coco/wiki/Coco-Blame)**
+- `coco blame <file>` with optional `--explain` for AI-powered per-commit explanations
+- Cost-guarded: 400 lines / 25 commits cap per invocation
+
+**[📏 Coco Lint](https://github.com/gfargo/coco/wiki/Coco-Lint)**
+- Audit commit history against commitlint rules; exit non-zero on violations
+- `--fix` rewrites non-conforming subjects via LLM + interactive rebase
+
+**[📝 Coco Issues Create](https://github.com/gfargo/coco/wiki/Coco-Issues-Create)**
+- Open forge issues from the CLI; `--from-review` pipes a `coco review` finding directly into an issue
 
 **[🌐 Using OpenRouter](https://github.com/gfargo/coco/wiki/Using-OpenRouter)**
 - Access multiple AI providers through a single API

@@ -188,10 +188,48 @@ Restart or reconnect the server from the MCP client after changing its configura
 | `coco_review` | Return structured code-review findings. Never posts comments. |
 | `coco_changelog` | Generate changelog content. Never writes `CHANGELOG.md`. |
 | `coco_recap` | Summarize the supplied or repository-derived changes. |
+| `coco_condense_diff` | Reduce a diff to a semantically condensed representation within a token budget. Uses tree-sitter/regex structural extractors in structural mode (the default), requiring no LLM call and no API key. Per-file metrics report which strategy was applied. Files omitted to meet the budget are reported in `metrics.filesOmitted`. |
 
 All tools publish strict input and output schemas. The output schema exposes explicit success and failure alternatives. Successful calls return both MCP text content and `structuredContent`; failed calls set `isError` and return the same structured failure envelope used by the agent CLI.
 
-The tools advertise `readOnlyHint: true` and `destructiveHint: false`. Generation is intentionally not marked idempotent because model output can vary between calls.
+The tools advertise `readOnlyHint: true` and `destructiveHint: false`. Generation is intentionally not marked idempotent because model output can vary between calls. `coco_condense_diff` is additionally marked `idempotentHint: true` because structural mode is deterministic.
+
+### MCP resources
+
+The server exposes four read-only repository resources that editors can browse without spending a tool call:
+
+| Resource URI | Description |
+|---|---|
+| `coco://repo/status` | Working tree status (`git status --porcelain=v1 -b`) |
+| `coco://repo/diff/staged` | Diff of currently staged changes (`git diff --cached`) |
+| `coco://repo/branch-context` | Current branch name, upstream, ahead/behind counts |
+| `coco://repo/log/recent` | Recent commit history (`git log --oneline`, bounded to 20 entries) |
+
+Each resource response includes a `_meta.digest` field (SHA-256) for cache invalidation.
+
+### MCP prompt templates
+
+Five built-in prompt templates are published so any MCP client can inspect or reuse coco's generation prompts:
+
+| Prompt | Description |
+|---|---|
+| `coco_commit_prompt` | Standard commit-message generation template |
+| `coco_conventional_commit_prompt` | Conventional Commits generation template |
+| `coco_review_prompt` | Code review template |
+| `coco_changelog_prompt` | Changelog generation template |
+| `coco_recap_prompt` | Recap generation template |
+
+Each accepts optional string arguments matching the template's input variables (defaults to empty when omitted).
+
+### Progress notifications
+
+Long-running tool calls emit `notifications/progress` messages so editors can display a spinner or progress indicator. The progress token is passed by the client via `_meta.progressToken` in the tool-call request. Progress messages include a counter and an optional `message` field describing the current stage.
+
+### Convention-file injection (`trustRepositoryConfig`)
+
+When `trustRepositoryConfig` is enabled on the agent CLI (not available via MCP tools, which always reject it), coco reads `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and all `.kiro/steering/*.md` files from the repository root. These are injected as trusted system-prompt context into generation calls, bounded to a fixed byte budget with SHA-256 provenance tracking. This lets project-level conventions flow into generated commit messages, reviews, and changelogs without duplicating them in every request.
+
+MCP tools always reject `trustRepositoryConfig: true` with an `UNSAFE_OPTION` error. Only the one-shot `coco agent` CLI supports it, for repositories the caller has explicitly vetted.
 
 ### MCP roots
 
