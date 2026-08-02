@@ -12,6 +12,7 @@ As of **0.70**, coco's forge-aware commands work across multiple git forges inst
 | **Bitbucket Cloud** | Node `fetch` (REST API) | No CLI binary required. Auth: `BITBUCKET_ACCESS_TOKEN` or `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD` |
 | **Bitbucket Server / Data Center** | Node `fetch` (REST API) | Self-hosted (the product formerly known as Stash). Requires explicit `forgeHosts` mapping. Auth: same env vars as Cloud |
 | **Gitea / Forgejo** | Node `fetch` (REST API) | codeberg.org auto-detected; self-hosted instances use `forgeHosts` |
+| **Codeberg** | Node `fetch` (REST API) | Auto-detected from `codeberg.org` remotes. Uses the same Gitea adapter. A popular GitHub alternative with growing adoption. |
 
 ## Forge Detection
 
