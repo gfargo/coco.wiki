@@ -21,7 +21,7 @@ This page is the source of truth for that model. The companion pages [`Coco UI`]
 | Status | `g s` | Working-tree files (staged/unstaged/untracked) with stage/unstage/revert. |
 | Diff | `g d` | Hunks of the currently-selected commit (from history) or worktree file (from status). |
 | Compose | `g c` | Full-screen commit draft editor with summary/body cursors, AI draft, hook feedback. |
-| Branches | `g b` | Local branches with divergence info; checkout/delete/create-PR via workflow keys; `r` rebases the current branch onto the selected ref (#0.71 — non-interactive, confirms, guards self-rebase / detached HEAD). |
+| Branches | `g b` | Local branches with divergence info; checkout/delete/create-PR via workflow keys; `r` rebases the current branch onto the selected ref; `M` merges the cursored branch into current (auto-detects fast-forward); `Z` resets current branch to the cursored ref (soft / mixed / hard mode prompt); `S` syncs the branch (pull + push compound); `P` shows push sub-choice (normal or force-push with `--force-with-lease`). Mark (`x`) or range-select (`v`) multiple branches and `D` batch-deletes them (#1361, 0.81.0). |
 | Tags | `g t` | Tag list. |
 | Stash | `g z` | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop. *(`g s` is reserved for status, hence `g z`. `gZ` *creates* a stash from any view.)* |
 | Worktrees | `g w` | Linked worktrees with current/dirty markers; remove via `W`. |
@@ -51,6 +51,10 @@ A few uppercase keys kick off workflows that span multiple views. These aren't c
 | `I` | compose / status / diff | Generate an AI commit draft from the staged set. Press `Esc` while the draft is loading to cancel; press `R` afterwards to accept a pending draft when one is staged over user-typed content. See [Coco UI → Compose surface](https://github.com/gfargo/coco/wiki/Coco-UI#manual--ai-commit-flow) for the streaming preview and pending-draft details. |
 | `B` | history (on a commit) | **Create a branch** rooted at the cursored commit (`git switch -c`). |
 | `+` | branches view / sidebar branches tab | **Create a branch** from HEAD (`git switch -c`). |
+| `M` | branches | **Merge the cursored branch** into the current branch. Auto-detects fast-forward availability; falls back to a standard merge commit when branches have diverged. Conflict routing to `g x`. Undoable with `g u`. |
+| `Z` | branches | **Reset current branch to the cursored ref**. Opens a soft / mixed / hard mode prompt. Pushes an undo entry (reversible with `g u`). Momentum hint suggests force-push when the reset moved backward. |
+| `S` | branches | **Sync the current branch** (pull + push compound). Guards no-upstream; on divergence, presents a rebase/merge strategy choice; on conflict, routes to `g x`. |
+| `P` | branches | **Push sub-choice** — presents normal push (`p`) or force-push with `--force-with-lease` (`f`, gated behind destructive confirmation). |
 | `z` | any view, as a fallback (0.81.0) | **Global undo** — reflog-powered inverse of the last git operation. Only fires when nothing more specific claims `z` first (see note below). |
 
 > **`z` is context-routed, not a second binding.** `z` already means "revert the selected file or hunk" on the status and diff views (see [Coco UI → Generic](https://github.com/gfargo/coco/wiki/Coco-UI#generic-every-view)) — that behavior is unchanged. Global undo is what `z` falls through to everywhere else, or on status/diff when nothing is selected to revert. It inspects the reflog tip, describes the last operation in the confirm panel (e.g. *"Undo commit (fix: the thing)"*), and on `y` runs the inverse: a `checkout` entry switches back to the previous branch; everything else (commit, reset, rebase, merge, cherry-pick, revert, pull) runs `git reset --hard HEAD@{1}`. Refuses to run while another operation (merge/rebase/etc.) is already in progress. This is lazygit's `z` undo, generalized from Coco's earlier stash-only undo-drop (`u` on the stash view, still separate and unaffected).
@@ -353,15 +357,15 @@ Navigation              Within a view              Modes
   g B  bisect             m          mark compare base (branches/tags/history)
                           g/b/s/x    bisect: good/bad/skip/reset (bisect view)
 
-History view ops          Diff view ops              PR view ops
-  c   cherry-pick           H   apply hunk             m   merge
-  R   revert                gH  apply hunk to           x   close
-  Z   reset (mode prompt)       index                  a   approve
-  i   interactive rebase    [/] file/hunk nav          R   request changes
-  B   create branch here    space  stage/unstage       c   comment
-  gT  create tag here       z   revert                 O   open in browser
-  y/Y yank hash             c   cherry-pick file
-  O   open in browser
+History view ops          Branches view ops          Diff view ops              PR view ops
+  c   cherry-pick           M   merge into current     H   apply hunk             m   merge
+  R   revert                Z   reset (mode prompt)    gH  apply hunk to           x   close
+  Z   reset (mode prompt)   S   sync (pull + push)         index                  a   approve
+  i   interactive rebase    P   push sub-choice        [/] file/hunk nav          R   request changes
+  B   create branch here    r   rebase onto            space  stage/unstage       c   comment
+  gT  create tag here       D   delete                 z   revert                 O   open in browser
+  y/Y yank hash             +   create branch          c   cherry-pick file
+  O   open in browser       x/v mark / range
 ```
 
 For surface-specific actions (staging, hunks, commit compose, workflow keys like `D`/`X`/`I`), see the per-view sections in [`Coco UI`](https://github.com/gfargo/coco/wiki/Coco-UI).

@@ -53,7 +53,7 @@ The goal is calm density. Common actions stay visible; advanced or destructive a
 | Status | `g s` | `--view status` | Select changed files, stage/unstage, revert with confirmation. |
 | Diff | `g d` | `--view diff` | Inspect the selected commit or worktree file diff with hunk navigation and staging. Toggle unified ↔ side-by-side with `d`. |
 | Compose | `g c` | — | Full-screen commit draft editor with summary/body cursors, AI draft, and hook feedback. |
-| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0 and highlighted in green. Checking out a branch that's already checked out in another worktree raises a prompt to switch to that worktree (`s`), remove it and check out here (`r`), or remove it and delete the branch (`x`). Mark (`x`) or range-select (`v`) multiple branches and `D` batch-deletes them (#1361, 0.81.0). |
+| Branches | `g b` | — | List local branches with divergence info; checkout/delete/create-PR via workflow keys. Current branch pinned at row 0 and highlighted in green. `M` merges the cursored branch into current (fast-forward when possible, standard merge otherwise); `Z` resets current branch to the cursored ref (soft / mixed / hard mode prompt); `S` syncs the branch (pull + push); `P` shows push sub-choice (normal or force-push with `--force-with-lease`). All destructive operations route through confirmation and push undo entries (reversible with `g u`). Checking out a branch that's already checked out in another worktree raises a prompt to switch to that worktree (`s`), remove it and check out here (`r`), or remove it and delete the branch (`x`). Mark (`x`) or range-select (`v`) multiple branches and `D` batch-deletes them (#1361, 0.81.0). |
 | Tags | `g t` | — | List tags. |
 | Stash | `g z` | — | Stash list as an aligned table (`ref · age · branch · files · message`) with a column header; full detail in the inspector preview. `a`/`A` apply, `p` pop, `R` rename, `b` branch-from-stash, `X` drop, `u` undo-drop; `:` palette adds staged-only / keep-index variants. (`gs` is reserved for status, so stash uses `gz`. **`gZ`** *creates* a stash from any view.) Mark (`x`) or range-select (`v`) multiple stashes and `X` batch-drops them, oldest-safe order handled for you (#1361, 0.81.0). |
 | Worktrees | `g w` | — | List linked worktrees with current/dirty markers; remove via `W`. |
@@ -216,6 +216,22 @@ History view actions all route through y-confirm or a mode prompt — none fire 
 
 After a successful split-apply or single commit, the freshly created commits get a `▎` accent marker next to their short hash for ~5 seconds so you can see at a glance which rows the operation just created.
 
+### Branches view
+
+Branch-level write operations — all route through confirmation or mode prompts and push undo entries where applicable. These keys fire only when the branches sidebar is focused or you're on the dedicated branches view (`g b`).
+
+| Key | Action |
+|-----|--------|
+| `M` | Merge the cursored branch into the current branch. Auto-detects fast-forward availability (uses `--ff-only` when HEAD is an ancestor of the target); falls back to a standard merge commit when branches have diverged. On conflict, routes to the conflicts view (`g x`). Pushes a `merge-branch` undo entry reversible with `g u`. Momentum hint: "Fast-forwarded {current} to {source}. Push with P" or "Merged {source} into {current}. Push with P". |
+| `Z` | Reset the current branch to the cursored ref. Opens a soft / mixed / hard mode prompt (s/m/h keys). Pushes a `reset-to-branch` undo entry with the original mode so `g u` resets back using the same mode. Momentum hint suggests force-push (`P → f`) when the reset moved backward and the branch has an upstream. |
+| `S` | Sync the current branch — pull (fast-forward first) then push. Guards: no upstream → error with "press u to set one first." On divergence: presents a rebase/merge strategy choice. On conflict: routes to the conflicts view with "Sync interrupted — resolve conflicts then push manually with P." |
+| `P` | Push sub-choice. Presents two options: `p` for normal push, `f` for force-push (`--force-with-lease`). The force-push option is gated behind a destructive y-confirm with danger warning. Replaces the previous direct-push behavior. |
+| `r` | Rebase the current branch onto the cursored ref (non-interactive). Confirms first; guards self-rebase and detached HEAD. |
+| `+` | Create a new branch from HEAD. |
+| `D` | Delete the cursored branch (or batch-delete marked branches). |
+| `F` | Fetch the cursored branch from its remote. |
+| `U` | Pull the cursored branch from its remote. |
+
 ### Diff view
 
 | Key | Action |
@@ -321,7 +337,7 @@ The two-stage `Esc` matters most here: a half-written PR review body is expensiv
 
 ### Workflow actions
 
-`D` (delete branch), `T` (delete tag), `X` (drop stash), `W` (remove worktree), `A` (abort operation), `M` (AI conflict help), and `C` (create PR) launch workflow actions, gated behind confirmation prompts where destructive. All workflow actions are also reachable from the command palette (`:`).
+`D` (delete branch), `T` (delete tag), `X` (drop stash), `W` (remove worktree), `A` (abort operation), `M` (merge branch into current, in branches view), `Z` (reset to branch, in branches view), `S` (sync branch, in branches view), `P` (push sub-choice, in branches view), and `C` (create PR) launch workflow actions, gated behind confirmation prompts where destructive. All workflow actions are also reachable from the command palette (`:`).
 
 ## GitKraken Migration Notes
 
