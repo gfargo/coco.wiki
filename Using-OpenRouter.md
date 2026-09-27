@@ -23,7 +23,7 @@
   "mode": "interactive",
   "service": {
     "provider": "openai",
-    "model": "anthropic/claude-3.5-sonnet",
+    "model": "anthropic/claude-sonnet-4.6",
     "baseURL": "https://openrouter.ai/api/v1",
     "authentication": {
       "type": "APIKey",
@@ -39,7 +39,7 @@
 
 ```bash
 git config --global coco.serviceProvider openai
-git config --global coco.serviceModel "anthropic/claude-3.5-sonnet"
+git config --global coco.serviceModel "anthropic/claude-sonnet-4.6"
 git config --global coco.serviceBaseURL "https://openrouter.ai/api/v1"
 git config --global coco.serviceApiKey "sk-or-v1-your-key-here"
 ```
@@ -48,7 +48,7 @@ git config --global coco.serviceApiKey "sk-or-v1-your-key-here"
 
 ```bash
 export COCO_SERVICE_PROVIDER=openai
-export COCO_SERVICE_MODEL="anthropic/claude-3.5-sonnet"
+export COCO_SERVICE_MODEL="anthropic/claude-sonnet-4.6"
 export COCO_SERVICE_BASE_URL="https://openrouter.ai/api/v1"
 export COCO_SERVICE_API_KEY="sk-or-v1-your-key-here"
 ```
@@ -59,7 +59,7 @@ export COCO_SERVICE_API_KEY="sk-or-v1-your-key-here"
 {
   "service": {
     "provider": "openai",
-    "model": "anthropic/claude-3.5-sonnet",
+    "model": "anthropic/claude-sonnet-4.6",
     "baseURL": "https://openrouter.ai/api/v1",
     "apiKey": "sk-or-v1-your-key-here"
   }
@@ -81,7 +81,7 @@ coco commit -i
 {
   "service": {
     "provider": "openai",
-    "model": "anthropic/claude-3.5-sonnet",
+    "model": "anthropic/claude-sonnet-4.6",
     "baseURL": "https://openrouter.ai/api/v1",
     "tokenLimit": 4096,
     "temperature": 0.32,
@@ -106,7 +106,7 @@ OpenRouter allows you to set custom headers for tracking:
 {
   "service": {
     "provider": "openai",
-    "model": "anthropic/claude-3.5-sonnet",
+    "model": "anthropic/claude-sonnet-4.6",
     "baseURL": "https://openrouter.ai/api/v1",
     "fields": {
       "defaultHeaders": {
@@ -136,7 +136,7 @@ Make sure your API key:
 ### "Model Not Found" Error
 
 Check the model name format:
-- Use the full model ID from OpenRouter (e.g., `anthropic/claude-3.5-sonnet`)
+- Use the full model ID from OpenRouter (e.g., `anthropic/claude-sonnet-4.6`)
 - Don't use OpenAI-specific model names (e.g., use `openai/gpt-4o` not just `gpt-4o`)
 
 ### Rate Limiting
@@ -159,9 +159,9 @@ You can easily switch models without changing your config structure:
 
 ```bash
 # Try different models
-coco commit --service.model="google/gemini-pro-1.5"
-coco commit --service.model="meta-llama/llama-3.1-70b-instruct"
-coco commit --service.model="anthropic/claude-3.5-sonnet"
+coco commit --service.model="google/gemini-2.5-flash"
+coco commit --service.model="meta-llama/llama-3.3-70b-instruct"
+coco commit --service.model="anthropic/claude-sonnet-4.6"
 ```
 
 ## Benefits Over Direct Provider APIs

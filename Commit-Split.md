@@ -81,7 +81,7 @@ Any provider works (OpenAI, Anthropic, Ollama). If you are using
 [dynamic model routing](https://github.com/gfargo/coco/wiki/Dynamic-Model-Routing),
 the split plan uses the dedicated `commitSplit` task model — distinct from the
 regular `commit` task and floored at a stronger model even in `cost` preference
-(`gpt-4.1-mini` for OpenAI, `claude-3-5-sonnet-latest` for Anthropic,
+(`gpt-4.1-mini` for OpenAI, `claude-sonnet-4-6` for Anthropic,
 `qwen2.5-coder:14b` for Ollama). The split planner's structured-output
 constraints are stricter than free-form commit message generation, so using a
 nano-class model leads to repeated validator rejections.

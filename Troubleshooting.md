@@ -411,7 +411,7 @@ npx commitlint --help-config
 ```bash
 # Check available models for your provider
 # OpenAI models: gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-3.5-turbo
-# Anthropic models: claude-3-5-sonnet-latest, claude-3-haiku-latest
+# Anthropic models: claude-sonnet-4-6, claude-haiku-4-5
 
 # Update to supported model
 {

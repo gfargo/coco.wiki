@@ -340,7 +340,7 @@ Three authentication types are supported:
 {
   "service": {
     "provider": "openai",
-    "model": "anthropic/claude-3.5-sonnet",
+    "model": "anthropic/claude-sonnet-4.6",
     "baseURL": "https://openrouter.ai/api/v1",
     "authentication": {
       "type": "APIKey",
@@ -469,7 +469,7 @@ Model ids are free-form Bedrock model identifiers.
 {
   "service": {
     "provider": "bedrock",
-    "model": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+    "model": "anthropic.claude-sonnet-4-6",
     "region": "us-east-1",
     "accessKeyId": "AKIA...",
     "secretAccessKey": "..."
@@ -519,7 +519,7 @@ Coco's diff-condensing pipeline is bounded summarization (input: a diff, output:
 - Reuses the OpenAI model ids above (the actual model is selected by your Azure deployment).
 
 **AWS Bedrock Models:**
-- Free-form Bedrock model identifiers, e.g. `anthropic.claude-3-5-sonnet-20241022-v2:0`.
+- Free-form Bedrock model identifiers, e.g. `anthropic.claude-sonnet-4-6`.
 
 > **Picking a model for `coco`:** the diff-condensing pipeline doesn't reason or chain-of-thought; it summarizes. Default to your provider's fast tier and step up only when you've eyeballed a few generated commits and decided the quality isn't there. The defaults change over time as providers refresh their lineups — the values shipped in `src/lib/langchain/utils.ts` are the current recommendations.
 
