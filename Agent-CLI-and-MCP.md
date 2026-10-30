@@ -8,7 +8,8 @@
 | Code review | `review` | `coco_review` | Structured findings sorted by severity |
 | Changelog | `changelog` | `coco_changelog` | Changelog title and content |
 | Work recap | `recap` | `coco_recap` | Recap title and summary |
-| Pull request draft | `pr-draft` | `coco_batch` | Run several of `commit-draft`, `review`, `changelog` and `recap` over one resolution of `source`, returning one envelope per operation with a shared `meta.digest`. |
+| Pull request draft | `pr-draft` | `coco_split_plan` | Plan how to split the staged changes into focused commits, as `coco commit --split` would. Planning only: never stages or commits. |
+| `coco_batch` | Run several of `commit-draft`, `review`, `changelog` and `recap` over one resolution of `source`, returning one envelope per operation with a shared `meta.digest`. |
 | `coco_pr_draft` | Base, head, title, body, and draft flag for the current branch |
 
 Both transports call the same typed operation layer and return the same protocol-v1 success or failure envelopes. They generate drafts and analysis only. They do not create commits, write repository files, post comments, or mutate a forge.
@@ -565,6 +566,26 @@ Callers should branch on `ok`, `error.code`, `error.category` and `error.retryab
 | `QUOTA_EXCEEDED` | `provider` | no | Quota or billing exhaustion. Waiting does not help; add credits or raise the cap. |
 | `CANCELLED` | `cancelled` | no | The client cancelled the request. |
 | `OPERATION_FAILED` | `internal` | no | Anything not classified more precisely. |
+
+## Planning a commit split
+
+`split-plan` (`coco_split_plan`) returns the decomposition `coco commit --split` would apply, without staging or committing anything:
+
+```json
+{
+  "data": {
+    "groups": [
+      { "title": "feat(agent): add batch", "body": "", "files": ["src/batch.ts"], "hunks": [], "unclaimed": false },
+      { "title": "test(agent): cover batch", "body": "", "files": [], "hunks": ["src/x.test.ts::hunk-2"], "unclaimed": false }
+    ]
+  }
+}
+```
+
+- Only the staged source is accepted, since the plan is validated against the real index state. `dryRun` is not supported.
+- `files` are committed whole; `hunks` (`<path>::hunk-<n>`) split a file across groups. A group with `unclaimed: true` holds changes the planner could not place, which `coco commit --split` leaves uncommitted.
+- Group titles are validated against coco's built-in Conventional Commits rules when `conventional: true`. Unlike `coco commit --split`, repository commitlint config and custom prompts are never loaded, and the staged state is read through the hardened agent git runner.
+- `fallback` is set (and a warning added) when the planner gave up and returned one combined group.
 
 ## Batching operations on one diff
 
