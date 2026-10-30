@@ -651,7 +651,7 @@ and reports:
 
 - **Errors**: missing provider, missing API key, invalid JSON in config file
 - **Warnings**: outdated model names with newer replacements, Ollama misconfiguration, low token limits, placeholder API keys
-- **Info**: mode set to stdout (interactive features need `-i`), dynamic routing status, missing `$schema` field
+- **Info**: mode set to stdout (interactive features need `-i`), dynamic routing status, missing `$schema` field, and a repository of 10,000+ commits with no commit-graph file (history in `coco ui` loads several times faster with one; run `git commit-graph write --reachable`, or `git maintenance start` to keep it current)
 
 With `--fix`, it writes auto-fixable changes (model upgrades, Ollama auth cleanup, token limit
 bumps, `$schema` addition) directly to `.coco.config.json`.

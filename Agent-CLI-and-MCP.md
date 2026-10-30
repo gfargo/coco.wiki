@@ -448,6 +448,7 @@ Every successful response includes a SHA-256 digest of the exact resolved change
 | `previousCommitCount` | integer 0-20, `0` | commit draft | Includes this many previous commits for style/context. |
 | `author` | boolean, `false` | changelog | Includes author attribution only when present in supplied context. |
 | `timeframe` | string, optional | recap | Labels the period represented by the supplied changes. |
+| `severity` | integer 1-10, optional | review | Returns only findings with severity at or above the threshold, the same scale as `coco review --severity`. A filter, not a gate: the call still succeeds and a warning says how many findings were left out. Filtering happens after generation, so it does not reduce token cost. |
 | `trustRepositoryConfig` | boolean, `false` | agent CLI only | Enables repository-defined prompt/commitlint config and permits worktree inspection. MCP always rejects it. |
 
 Repository-defined custom prompts and executable commitlint configuration are disabled unless the one-shot agent CLI explicitly opts into `trustRepositoryConfig`.
@@ -494,13 +495,52 @@ Operation data shapes:
   "operation": "review",
   "error": {
     "code": "NO_CHANGES",
+    "category": "repository",
     "message": "No changes were found for the requested source.",
     "retryable": false
   }
 }
 ```
 
-Validation failures may include a `details` field. Callers should branch on `ok` and `error.code`, not parse human-readable messages.
+Callers should branch on `ok`, `error.code`, `error.category` and `error.retryable`, not parse human-readable messages.
+
+- `category` groups codes so a client can handle a class it does not recognize in detail.
+- `retryable` is true only when sending the same request again later may succeed: a rate limit or a transient provider or network failure.
+- `retryAfterMs` (optional) is how long the provider asked to wait, from its `Retry-After` or `retry-after-ms` header.
+- `details` (optional) carries structured detail, such as the validation issues for `INVALID_INPUT`.
+
+**Unknown codes.** coco may add error codes within protocol version 1. Treat a code you do not recognize as `OPERATION_FAILED`, and use `category` and `retryable` to decide what to do. The full list is published in the failure schema (`coco agent schema` and MCP `tools/list`).
+
+**Versioning.** Within version 1, coco may add optional fields to requests and outputs and new enum values such as error codes. Changes that would break an existing client bump the version. If you validate responses strictly against a downloaded schema, regenerate it with `coco agent schema` when you upgrade coco.
+
+### Error codes
+
+| Code | Category | Retryable | Meaning |
+|---|---|---|---|
+| `INVALID_INPUT` | `input` | no | The request does not match the schema. `details` lists the validation issues. |
+| `INVALID_JSON` | `input` | no | The agent CLI could not parse the request as JSON. |
+| `INVALID_OPERATION` | `input` | no | The operation was sent to the wrong entry point. |
+| `INVALID_REVISION` | `input` | no | A ref or revision in the source could not be resolved. |
+| `UNSUPPORTED_OPERATION` | `input` | no | The option or operation combination is not supported (for example `dryRun` on `commit-draft`). |
+| `UNSUPPORTED_SOURCE` | `input` | no | The source kind is not accepted by this operation. |
+| `UNSUPPORTED_MODE` | `input` | no | The requested mode is not supported by this operation. |
+| `CONTEXT_TOO_LARGE` | `input` | no | The resolved context exceeds the size limit. |
+| `EXPLAIN_RANGE_TOO_LARGE` | `input` | no | A blame explain range covers too many lines or commits. |
+| `INVALID_REPOSITORY` | `repository` | no | No usable git repository at the requested path. |
+| `REPOSITORY_MISMATCH` | `repository` | no | A bound MCP server was asked about a different repository. |
+| `NO_CHANGES` | `repository` | no | The source has no changes, or supplied context is blank. |
+| `EMPTY_INDEX` | `repository` | no | Commit apply found nothing staged. |
+| `BLAME_FAILED` | `repository` | no | `git blame` failed for the requested file or range. |
+| `HOOK_FAILED` | `repository` | no | A git hook rejected the commit. |
+| `REPOSITORY_OUTSIDE_ROOT` | `safety` | no | The repository is outside the roots the MCP client exposed. |
+| `UNSAFE_SOURCE` | `safety` | no | The source was refused by a safety rule. |
+| `AUTHENTICATION_REQUIRED` | `authentication` | no | No provider credentials, or the provider rejected them. |
+| `GENERATION_FAILED` | `generation` | sometimes | The model's output was unusable. `retryable` is true when commit-message validation failed, since a new generation may pass. |
+| `RATE_LIMITED` | `provider` | yes | The provider rate-limited the call. Wait `retryAfterMs` when present. |
+| `PROVIDER_UNAVAILABLE` | `provider` | yes | A network failure, timeout, or 502/503/504 from the provider. |
+| `QUOTA_EXCEEDED` | `provider` | no | Quota or billing exhaustion. Waiting does not help; add credits or raise the cap. |
+| `CANCELLED` | `cancelled` | no | The client cancelled the request. |
+| `OPERATION_FAILED` | `internal` | no | Anything not classified more precisely. |
 
 ## Safety model
 
@@ -624,9 +664,9 @@ An untrusted call requested worktree inspection. Prefer staged changes or supply
 }
 ```
 
-### `UNSAFE_OPTION`
+### `trustRepositoryConfig` over MCP
 
-An MCP call set `trustRepositoryConfig: true`. MCP does not allow this option. Remove it and use a staged, branch, range, patch, files, or summary source.
+An MCP call that sets `trustRepositoryConfig` fails with `INVALID_INPUT`: the option is not part of the MCP input schema. Remove it and use a staged, branch, range, patch, files, or summary source. (Older releases documented an `UNSAFE_OPTION` code for this; it is no longer emitted.)
 
 ### `NO_CHANGES`
 
@@ -643,6 +683,18 @@ The resolved context exceeds 2 MiB. Have the calling agent consolidate the chang
 ### `AUTHENTICATION_REQUIRED`
 
 The selected provider requires credentials. Run `coco init`, set the provider-specific environment variable, and verify with `coco doctor`.
+
+### `RATE_LIMITED`
+
+The provider rate-limited the call. It is retryable: wait `retryAfterMs` when the envelope includes it, otherwise back off. If it keeps happening, lower `service.maxConcurrent`.
+
+### `PROVIDER_UNAVAILABLE`
+
+The provider could not be reached, timed out, or returned 502, 503 or 504. It is retryable with backoff. For Ollama, check that the daemon is running (`coco doctor`).
+
+### `QUOTA_EXCEEDED`
+
+The provider reports quota or billing exhaustion (often sent as a 429). It is not retryable: add credits or raise the spending cap.
 
 ### `CANCELLED`
 
