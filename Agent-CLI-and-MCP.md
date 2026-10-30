@@ -8,7 +8,8 @@
 | Code review | `review` | `coco_review` | Structured findings sorted by severity |
 | Changelog | `changelog` | `coco_changelog` | Changelog title and content |
 | Work recap | `recap` | `coco_recap` | Recap title and summary |
-| Pull request draft | `pr-draft` | `coco_pr_draft` | Base, head, title, body, and draft flag for the current branch |
+| Pull request draft | `pr-draft` | `coco_batch` | Run several of `commit-draft`, `review`, `changelog` and `recap` over one resolution of `source`, returning one envelope per operation with a shared `meta.digest`. |
+| `coco_pr_draft` | Base, head, title, body, and draft flag for the current branch |
 
 Both transports call the same typed operation layer and return the same protocol-v1 success or failure envelopes. They generate drafts and analysis only. They do not create commits, write repository files, post comments, or mutate a forge.
 
@@ -564,6 +565,19 @@ Callers should branch on `ok`, `error.code`, `error.category` and `error.retryab
 | `QUOTA_EXCEEDED` | `provider` | no | Quota or billing exhaustion. Waiting does not help; add credits or raise the cap. |
 | `CANCELLED` | `cancelled` | no | The client cancelled the request. |
 | `OPERATION_FAILED` | `internal` | no | Anything not classified more precisely. |
+
+## Batching operations on one diff
+
+`batch` (`coco_batch`) runs several generation operations over a single resolution of the source, so the diff is read, digested and budgeted once:
+
+```bash
+printf '{"source":"staged","operations":["review","commit-draft"],"options":{"conventional":true}}' | coco agent batch --input -
+```
+
+- `operations`: 1 to 4 of `commit-draft`, `review`, `changelog`, `recap`, each at most once. They run in that order.
+- `data.results` holds one envelope per operation, all carrying the same `meta.digest`. The batch envelope carries it too.
+- If one operation fails, its failure envelope takes its place in `results` and the others still run. Cancellation stops the whole batch.
+- `options` apply to every operation, as they would to each call on its own.
 
 ## Commit message validation
 
