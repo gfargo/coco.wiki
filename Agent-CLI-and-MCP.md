@@ -1,6 +1,6 @@
 # Agent CLI and MCP Integration
 
-`coco` exposes its Git-aware AI generation as a versioned, structured interface for coding agents, IDEs, automation, and Model Context Protocol clients. The integration supports four operations:
+`coco` exposes its Git-aware AI generation as a versioned, structured interface for coding agents, IDEs, automation, and Model Context Protocol clients. The integration's generation operations:
 
 | Operation | Agent CLI value | MCP tool | Result |
 |---|---|---|---|
@@ -8,6 +8,7 @@
 | Code review | `review` | `coco_review` | Structured findings sorted by severity |
 | Changelog | `changelog` | `coco_changelog` | Changelog title and content |
 | Work recap | `recap` | `coco_recap` | Recap title and summary |
+| Pull request draft | `pr-draft` | `coco_pr_draft` | Base, head, title, body, and draft flag for the current branch |
 
 Both transports call the same typed operation layer and return the same protocol-v1 success or failure envelopes. They generate drafts and analysis only. They do not create commits, write repository files, post comments, or mutate a forge.
 
@@ -188,6 +189,7 @@ Restart or reconnect the server from the MCP client after changing its configura
 | `coco_review` | Return structured code-review findings. Never posts comments. |
 | `coco_changelog` | Generate changelog content. Never writes `CHANGELOG.md`. |
 | `coco_recap` | Summarize the supplied or repository-derived changes. |
+| `coco_pr_draft` | Draft a pull/merge request title and body for the current branch against its base, as `coco pr create --json` would. Never opens a request or calls a forge. |
 | `coco_condense_diff` | Reduce a diff to a semantically condensed representation within a token budget. Uses tree-sitter/regex structural extractors in structural mode (the default), requiring no LLM call and no API key. Per-file metrics report which strategy was applied. Files omitted to meet the budget are reported in `metrics.filesOmitted`. |
 | `coco_commit_validate` | Check a commit message you wrote against coco's built-in Conventional Commits rules. Returns `valid`, and `errors`/`warnings` that each name the commitlint rule (for example `header-max-length`). No model call, no API key, no network. |
 | `coco_commitlint_rules` | List the rules `coco_commit_validate` checks, one readable line each, so a message can conform on the first attempt. No model call, no API key, no network. |
@@ -467,6 +469,8 @@ Every successful response includes a SHA-256 digest of the exact resolved change
 | `author` | boolean, `false` | changelog | Includes author attribution only when present in supplied context. |
 | `timeframe` | string, optional | recap | Labels the period represented by the supplied changes. |
 | `severity` | integer 1-10, optional | review | Returns only findings with severity at or above the threshold, the same scale as `coco review --severity`. A filter, not a gate: the call still succeeds and a warning says how many findings were left out. Filtering happens after generation, so it does not reduce token cost. |
+| `base` | revision, optional | pr draft | Base branch the request would target. Defaults to `origin/HEAD`'s branch, else the configured `defaultBranch`, else `main`. |
+| `draft` | boolean, optional | pr draft | Echoed back as `draft` for the caller's later use. coco never opens the request. |
 | `trustRepositoryConfig` | boolean, `false` | agent CLI only | Enables repository-defined prompt/commitlint config and permits worktree inspection. MCP always rejects it. |
 
 Repository-defined custom prompts and executable commitlint configuration are disabled unless the one-shot agent CLI explicitly opts into `trustRepositoryConfig`.
@@ -503,6 +507,7 @@ Operation data shapes:
 - `review`: `findings[]`, where each item has `title`, `summary`, `severity` (1-10), `category`, and `filePath`
 - `changelog`: `title`, `content`
 - `recap`: `title`, `summary`
+- `pr-draft`: `base`, `head`, `title`, `body`, `draft`. Generated through the same changelog chain as `coco pr create`, over the branch against its base. A detached HEAD fails with `INVALID_REVISION`, and being on the base branch fails with `INVALID_INPUT`. A supplied patch, files, or summary source is used as given, with base and head still read from the repository.
 
 ### Failure envelope
 
