@@ -10,7 +10,7 @@ As of **0.70**, coco's forge-aware commands work across multiple git forges inst
 | **GitHub Enterprise** | [`gh`](https://cli.github.com/) | Self-hosted GitHub; uses `gh`'s host configuration |
 | **GitLab** | [`glab`](https://gitlab.com/gitlab-org/cli) | gitlab.com and self-hosted GitLab; PRs map to **merge requests** |
 | **Bitbucket Cloud** | Node `fetch` (REST API) | No CLI binary required. Auth: `BITBUCKET_ACCESS_TOKEN` or `BITBUCKET_USERNAME` + `BITBUCKET_APP_PASSWORD` |
-| **Bitbucket Server / Data Center** | Node `fetch` (REST API) | Self-hosted (the product formerly known as Stash). Requires explicit `forgeHosts` mapping. Auth: same env vars as Cloud |
+| **Bitbucket Server / Data Center** | Node `fetch` (REST API) | Self-hosted (the product formerly known as Stash). Requires explicit `forgeHosts` mapping. Auth: `BITBUCKET_SERVER_TOKEN` or `BITBUCKET_SERVER_USERNAME` + `BITBUCKET_SERVER_PASSWORD` |
 | **Gitea / Forgejo** | Node `fetch` (REST API) | codeberg.org auto-detected; self-hosted instances use `forgeHosts` |
 | **Codeberg** | Node `fetch` (REST API) | Auto-detected from `codeberg.org` remotes. Uses the same Gitea adapter. A popular GitHub alternative with growing adoption. |
 
@@ -91,7 +91,14 @@ export BITBUCKET_APP_PASSWORD="your-app-password"
 export BITBUCKET_ACCESS_TOKEN="your-token"
 ```
 
-App passwords need the `Repositories: Read` and `Pull requests: Read/Write` scopes. For Bitbucket Server, the same env vars authenticate against the Server REST API.
+App passwords need the `Repositories: Read` and `Pull requests: Read/Write` scopes. Bitbucket Server / Data Center reads its own variables:
+
+```bash
+export BITBUCKET_SERVER_TOKEN="your-http-access-token"
+# or
+export BITBUCKET_SERVER_USERNAME="your-username"
+export BITBUCKET_SERVER_PASSWORD="your-password"
+```
 
 ### Gitea / Forgejo / Codeberg — environment variables
 
