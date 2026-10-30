@@ -189,6 +189,8 @@ Restart or reconnect the server from the MCP client after changing its configura
 | `coco_changelog` | Generate changelog content. Never writes `CHANGELOG.md`. |
 | `coco_recap` | Summarize the supplied or repository-derived changes. |
 | `coco_condense_diff` | Reduce a diff to a semantically condensed representation within a token budget. Uses tree-sitter/regex structural extractors in structural mode (the default), requiring no LLM call and no API key. Per-file metrics report which strategy was applied. Files omitted to meet the budget are reported in `metrics.filesOmitted`. |
+| `coco_commit_validate` | Check a commit message you wrote against coco's built-in Conventional Commits rules. Returns `valid`, and `errors`/`warnings` that each name the commitlint rule (for example `header-max-length`). No model call, no API key, no network. |
+| `coco_commitlint_rules` | List the rules `coco_commit_validate` checks, one readable line each, so a message can conform on the first attempt. No model call, no API key, no network. |
 
 All tools publish strict input and output schemas. The output schema exposes explicit success and failure alternatives. Successful calls return both MCP text content and `structuredContent`; failed calls set `isError` and return the same structured failure envelope used by the agent CLI.
 
@@ -272,6 +274,22 @@ Unknown fields are rejected at every level. Defaults are applied when fields are
 Even supplied patch/summary calls run in a Git repository because the repository provides the `coco` configuration and model context. Supplied sources do not inspect repository changes, and they do not read `HEAD` unless the request includes a head revision for provenance verification.
 
 ## Change sources
+
+### Shorthand strings
+
+The generation operations accept a string in place of a `source` object for the common repository sources:
+
+| `source` | Expands to |
+|---|---|
+| `"staged"` | `{ "kind": "repository", "scope": { "type": "staged" } }` |
+| `"worktree"` | `{ "kind": "repository", "scope": { "type": "worktree" } }` |
+| `"since-last-tag"` | `range` from the most recent tag reachable from HEAD (`git describe --tags --abbrev=0`) to `HEAD`. Fails with `INVALID_REVISION` when there is no tag. |
+| `"branch"` | `branch` against the default branch: `origin/HEAD`'s target, else `main`. |
+| `"branch:<ref>"` | `branch` against `<ref>`. |
+| `"HEAD~N"` | `branch` against `HEAD~N`. |
+
+The expansion happens after the repository is resolved, so root confinement applies as usual. Any other string fails with `INVALID_INPUT`, and the error lists the valid shorthands. The object forms below remain available for everything else.
+
 
 ### Staged repository changes
 
@@ -541,6 +559,30 @@ Callers should branch on `ok`, `error.code`, `error.category` and `error.retryab
 | `QUOTA_EXCEEDED` | `provider` | no | Quota or billing exhaustion. Waiting does not help; add credits or raise the cap. |
 | `CANCELLED` | `cancelled` | no | The client cancelled the request. |
 | `OPERATION_FAILED` | `internal` | no | Anything not classified more precisely. |
+
+## Commit message validation
+
+`commit-validate` (`coco_commit_validate`) and `commitlint-rules` (`coco_commitlint_rules`) need no model, API key, or network, so an agent can call them on every commit: draft a message, validate it, repair it, then commit.
+
+```bash
+printf '{"message":"feat(agent): add thing"}' | coco agent commit-validate --input -
+```
+
+```json
+{
+  "data": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "rulesSource": "built-in-conventional",
+    "repositoryConfig": "absent"
+  }
+}
+```
+
+- `rulesSource` is always `built-in-conventional`. Repository commitlint configuration (`commitlint.config.js` and friends) is executable, so these tools never load it.
+- `repositoryConfig` is `detected` when the repository defines its own config (checked by file presence only, never executed), `absent` when it does not, and `unknown` when no repository was resolved. With `detected`, a pass is advisory: the repository's own rules may be stricter, and the response carries a warning saying so.
+- A repository is optional. When one is given it is still confined to the MCP client's roots.
 
 ## Safety model
 
