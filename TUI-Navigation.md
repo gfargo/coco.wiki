@@ -233,9 +233,9 @@ It changes nothing about what any key does; it's a pure discoverability surface.
 The footer has two slots that don't overlap:
 
 - **Contextual** (left, dimmed) — what changes by mode/view/focus, like `↑/↓ files · enter diff · space stage · z revert · e/c compose` in status.
-- **Global** (right edge, dimmed) — persistent affordances anchored to the right: `g jump · < back · ? help · : cmds · q quit`.
+- **Global** (right edge, dimmed) — persistent affordances anchored to the right: `g jump · < back · ? help · : cmds · q quit`. In a drilled-in view the footer pins `esc back` first instead; `<` and `Esc` are the same binding, so `< back` is not shown twice.
 
-In special modes (filter / help open / palette open), the global slot trims down (`q quit` always present) since `:` and `?` mean *close* in those contexts.
+In filter and help modes the global slot trims down (`q quit` always present) since `:` and `?` mean *close* there. With the palette open the input takes every printable key, so the footer names only what works there: `↑/↓ select · enter run · ctrl+u clear · esc close`.
 
 A few keys are context-routed across surfaces:
 
