@@ -348,6 +348,8 @@ A trusted worktree source combines staged, unstaged, and untracked-file informat
 
 `head` defaults to `HEAD`. Both references must resolve to commits.
 
+A branch scope covers what `head` adds since it forked from `base` (`git diff base...head`, from their merge base), so commits that landed on `base` after the fork are not counted as branch changes. Use a `range` scope for a straight two-point diff.
+
 ### Explicit range
 
 ```json
@@ -531,7 +533,7 @@ Callers should branch on `ok`, `error.code`, `error.category` and `error.retryab
 
 - `category` groups codes so a client can handle a class it does not recognize in detail.
 - `retryable` is true only when sending the same request again later may succeed: a rate limit or a transient provider or network failure.
-- `retryAfterMs` (optional) is how long the provider asked to wait, from its `Retry-After` or `retry-after-ms` header.
+- `retryAfterMs` (optional) is how long the provider asked to wait, from its `Retry-After` or `retry-after-ms` header. Values over one day are capped at one day.
 - `details` (optional) carries structured detail, such as the validation issues for `INVALID_INPUT`.
 
 **Unknown codes.** coco may add error codes within protocol version 1. Treat a code you do not recognize as `OPERATION_FAILED`, and use `category` and `retryable` to decide what to do. The full list is published in the failure schema (`coco agent schema` and MCP `tools/list`).
@@ -562,7 +564,7 @@ Callers should branch on `ok`, `error.code`, `error.category` and `error.retryab
 | `AUTHENTICATION_REQUIRED` | `authentication` | no | No provider credentials, or the provider rejected them. |
 | `GENERATION_FAILED` | `generation` | sometimes | The model's output was unusable. `retryable` is true when commit-message validation failed, since a new generation may pass. |
 | `RATE_LIMITED` | `provider` | yes | The provider rate-limited the call. Wait `retryAfterMs` when present. |
-| `PROVIDER_UNAVAILABLE` | `provider` | yes | A network failure, timeout, or 502/503/504 from the provider. |
+| `PROVIDER_UNAVAILABLE` | `provider` | yes | A network failure (such as a timeout or dropped connection) or a 408, 500, 502, 503 or 504 from the provider. |
 | `QUOTA_EXCEEDED` | `provider` | no | Quota or billing exhaustion. Waiting does not help; add credits or raise the cap. |
 | `CANCELLED` | `cancelled` | no | The client cancelled the request. |
 | `OPERATION_FAILED` | `internal` | no | Anything not classified more precisely. |
@@ -772,7 +774,7 @@ The provider rate-limited the call. It is retryable: wait `retryAfterMs` when th
 
 ### `PROVIDER_UNAVAILABLE`
 
-The provider could not be reached, timed out, or returned 502, 503 or 504. It is retryable with backoff. For Ollama, check that the daemon is running (`coco doctor`).
+The provider could not be reached, timed out, dropped the connection, or returned 408, 500, 502, 503 or 504. It is retryable with backoff. For Ollama, check that the daemon is running (`coco doctor`).
 
 ### `QUOTA_EXCEEDED`
 
