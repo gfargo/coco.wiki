@@ -229,6 +229,19 @@ git stash pop
 git commit -m "WIP: temporary commit"
 ```
 
+### Signed Commits in `coco ui`
+
+**Symptoms:** With `commit.gpgsign=true`, a commit from the TUI used to hang on a passphrase prompt.
+
+**What happens now:** a commit that will be signed (compose, amend, reword, fixup, and the commit workflows) runs with the terminal handed over, the way an editor does. The screen switches to your normal terminal, gpg's pinentry asks for the passphrase there, and the TUI returns when git finishes. The UI is frozen until then, hooks included.
+
+- **Cancel the prompt:** press `Ctrl-C` at the pinentry. Signing is cancelled and coco stays open with your draft.
+- **A failed commit waits for `Enter`** so you can read git's output before the screen repaints.
+- **"Inappropriate ioctl for device":** gpg could not find your terminal. coco sets `GPG_TTY` for the handover when it is unset, but your shell profile should export it too: `export GPG_TTY=$(tty)`.
+- **Hooks that reformat files** (prettier, black): the automatic restage-and-retry is skipped for a signed commit made this way. Re-stage the files and commit again.
+- **Not covered:** cherry-pick, revert, merge and rebase also sign when `commit.gpgsign` is on. If one of them stalls on a prompt, run it in a shell.
+- A GUI pinentry (such as `pinentry-mac`) needs no terminal, but the handover still flashes the screen.
+
 ## Forge CLI Issues (GitHub / GitHub Enterprise / GitLab)
 
 `coco prs`, `coco issues`, `coco pr create`, and the `coco ui` triage views drive an external forge
