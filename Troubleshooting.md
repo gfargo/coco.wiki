@@ -242,6 +242,18 @@ git commit -m "WIP: temporary commit"
 - **Not covered:** cherry-pick, revert, merge and rebase also sign when `commit.gpgsign` is on. If one of them stalls on a prompt, run it in a shell.
 - A GUI pinentry (such as `pinentry-mac`) needs no terminal, but the handover still flashes the screen.
 
+### "coco hit an error and stopped this view" in `coco ui`
+
+**Symptoms:** the workstation shows a bordered panel with an error message, a `Details:` path, and `r reload the view   q quit`.
+
+**What happened:** something threw while the screen was being drawn. Instead of closing the session, the workstation catches it, writes the stack to a crash log, and waits for you.
+
+- **`r`** reloads the view from scratch. Anything unsaved in it is lost, except a commit message you were composing: that is saved first, and the panel says where (`Your commit draft was saved to ...`). If the reloaded view fails straight away three times, `r` is no longer offered and only `q` works.
+- **`q`** (or `Ctrl-C`) quits.
+- **The crash log** is `crash-<time>.log` in `~/.cache/coco/crashes/` (or under `$XDG_CACHE_HOME/coco/crashes/`). It holds the stack, the component stack, the coco version and your platform, and nothing else: no environment, no arguments, no diffs. Files are readable by you only, and the newest ten logs and drafts are kept. Attach the log when you report the problem.
+
+A failure in a workflow that nothing handled (a push that fails in the background, say) does not stop the workstation: it appears on the status line as an error with the same `details:` path. A crash that cannot be recovered from (an exception thrown from a key handler or a timer) still closes the workstation, but it now prints `coco crashed. Details: <path>` and writes the same log, so the stack no longer needs `--verbose`.
+
 ## Forge CLI Issues (GitHub / GitHub Enterprise / GitLab)
 
 `coco prs`, `coco issues`, `coco pr create`, and the `coco ui` triage views drive an external forge
