@@ -131,32 +131,37 @@ The abbreviated objects above represent full JSON Schemas in real output.
 
 ## MCP server
 
-Start one local stdio server for one repository:
+Start the local stdio server:
 
 ```bash
-coco mcp --repo /absolute/path/to/repository
+coco mcp
 ```
 
-The server writes MCP messages to stdout and startup information to stderr. It remains bound to the normalized Git top-level directory for its lifetime.
+The server writes MCP messages to stdout and startup information to stderr. It has two binding modes:
+
+| Mode | Start with | Repository |
+|---|---|---|
+| **Unbound** (recommended for editors) | `coco mcp` | Resolved on each tool call, in this order: the `repo` field of the tool input, then the first Git repository found among the roots the MCP client declares. If neither yields one, the call fails with `INVALID_REPOSITORY`. |
+| **Bound** | `coco mcp --repo /absolute/path` | The normalized Git top-level directory of that path, for the lifetime of the process. A request that names a different repository fails with `REPOSITORY_MISMATCH`. |
+
+One unbound entry works in every workspace, so the client configuration needs no path. Editors start MCP servers with their working directory at the filesystem root (`/`), so a bound server started with `--repo .` resolves to `/`, which is not a repository, and exits with `INVALID_REPOSITORY` before it answers `initialize`. Use unbound mode, or an absolute path.
 
 ### Generic MCP client configuration
 
-Add a local stdio server entry to your client's MCP configuration:
+Add a local stdio server entry to your client's MCP configuration. This is the recommended setup:
 
 ```json
 {
   "mcpServers": {
     "coco": {
       "command": "coco",
-      "args": [
-        "mcp",
-        "--repo",
-        "/absolute/path/to/repository"
-      ]
+      "args": ["mcp"]
     }
   }
 }
 ```
+
+Each tool call then works against the workspace the client has open, provided the client declares workspace roots (most editors do). Without declared roots, pass `repo` in the tool input.
 
 If `coco` is not on the MCP client's PATH, use the absolute path to the binary. Find it with:
 
@@ -164,7 +169,7 @@ If `coco` is not on the MCP client's PATH, use the absolute path to the binary. 
 command -v coco
 ```
 
-For multiple repositories, configure a separate server entry and process for each repository:
+To pin the server to one repository on purpose, for scripted or CI use or to rule out any other repository, pass `--repo`:
 
 ```json
 {
@@ -181,7 +186,20 @@ For multiple repositories, configure a separate server entry and process for eac
 }
 ```
 
+A bound process serves one repository, so configure one entry per repository. `--repo` is not needed for ordinary editor use.
+
 Restart or reconnect the server from the MCP client after changing its configuration.
+
+### Where each client keeps its MCP configuration
+
+| Client | File |
+|---|---|
+| Kiro | `~/.kiro/settings/mcp.json` (all workspaces) or `.kiro/settings/mcp.json` (one workspace) |
+| VS Code | `.vscode/mcp.json` in the workspace. It names the top-level key `servers` rather than `mcpServers`, and each entry takes `"type": "stdio"` |
+| Cursor | `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for all projects |
+| Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows |
+
+Paths and key names are the clients' own and can change between their releases; check the client's MCP documentation if a file is not picked up.
 
 ### Available tools
 
@@ -239,9 +257,13 @@ MCP tools always reject `trustRepositoryConfig: true` with an `UNSAFE_OPTION` er
 
 ### MCP roots
 
-If a client advertises the MCP `roots` capability, the bound repository must be inside one of the file roots returned by that client. Otherwise the tool returns `REPOSITORY_OUTSIDE_ROOT`.
+If a client advertises the MCP `roots` capability, the repository a call resolves to must be inside one of the file roots returned by that client, in both modes. Otherwise the tool returns `REPOSITORY_OUTSIDE_ROOT`. The roots are fetched once per tool call and never reused across calls, so a client that changes its roots is honored on the next call.
 
-A request may omit `repo`, which is recommended for MCP. If it provides `repo`, the path must normalize to the server's existing bound repository. A tool call cannot switch the server to another repository.
+A request may omit `repo`, which is recommended for MCP.
+- **Bound server:** a `repo` that is given must normalize to the bound repository. A tool call cannot switch a bound server to another repository.
+- **Unbound server:** `repo` selects the repository for that call. Without it, the first Git repository among the client's roots is used.
+
+An unbound server whose client does not advertise roots has nothing to confine `repo` to, so it will read any Git repository on the machine that the process can access. Use a bound server (`--repo`) when the client does not declare roots and you want a fixed boundary.
 
 ## Protocol-v1 request
 
@@ -631,9 +653,9 @@ printf '{"message":"feat(agent): add thing"}' | coco agent commit-validate --inp
 The machine interfaces use stricter defaults than an interactive developer session:
 
 - The MCP server is local stdio, not a remote network service.
-- One MCP process is bound to one real, normalized Git repository root.
-- Client filesystem roots are enforced when the client advertises them.
-- Repository switching is rejected per tool call.
+- A bound MCP process (`--repo`) serves one real, normalized Git repository root and rejects any other. An unbound process resolves a repository per tool call from the request or the client's roots.
+- Client filesystem roots are enforced, in both modes, when the client advertises them. An unbound server without declared roots can read any repository its process can access; pin one with `--repo` if that matters.
+- A bound server rejects repository switching per tool call.
 - Git commands disable optional locks and filesystem monitors.
 - Diff collection disables external diff drivers and text conversion.
 - Revisions are validated and passed after an end-of-options boundary.
@@ -642,6 +664,8 @@ The machine interfaces use stricter defaults than an interactive developer sessi
 - Supplied patches, summaries, and file data are framed as untrusted data in model prompts. Instructions inside repository content must not alter the operation or output format.
 - Model cancellation propagates through MCP request signals and through `SIGINT` in the agent CLI.
 - The four operations generate data only. They do not create commits, write files, post review comments, open pull requests, or call forge mutation APIs.
+
+One opt-in exception: starting the server with `coco mcp --allow-write` also registers `coco_commit_apply`, which creates a Git commit from whatever is currently staged. It never runs `git add`, never pushes, and refuses with `EMPTY_INDEX` when nothing is staged. Without the flag the tool is not registered at all.
 
 `readOnlyHint` refers to repository and forge behavior. If local usage analytics are enabled, `coco` can append a metadata-only record to its user cache as described below.
 
@@ -714,9 +738,38 @@ Print the current schema and validate against it:
 coco agent schema --task review > review-schema.json
 ```
 
+### The server connects, then nothing happens
+
+An MCP server that seems to connect and then never answers has usually died before the handshake, and the client shows no error. Two causes cover most cases.
+
+**Node is too old.** The MCP SDK uses modern syntax, so on Node older than 22 the process exits with `SyntaxError: Unexpected token '??='` before any MCP message. coco requires `^22.22.2 || ^24.15.0 || >=26.0.0`. Check the Node that will run `coco`:
+
+```bash
+node --version
+```
+
+**The editor sees a different Node, or no `coco`, than your terminal.** nvm changes `PATH` only in interactive shells, through your shell profile. Editors and other GUI applications do not read that profile, so one that launches `coco` may find an older Node (for example `/usr/local/bin/node`) or not find `coco` at all, even though both work in your terminal. This affects every nvm user on macOS and is not specific to coco. Two fixes:
+
+- Use an absolute `command`, and point it at a `coco` whose Node is current (`command -v coco` in a terminal that has the right Node active).
+- Or set `PATH` in the entry's `env` so it starts with the directory of the Node you want:
+
+```json
+{
+  "mcpServers": {
+    "coco": {
+      "command": "coco",
+      "args": ["mcp"],
+      "env": { "PATH": "/Users/you/.nvm/versions/node/v24.15.0/bin:/usr/local/bin:/usr/bin:/bin" }
+    }
+  }
+}
+```
+
+Run the same command by hand with the same environment to see the real error on stderr: `coco mcp` should sit waiting for input without printing a stack trace.
+
 ### `INVALID_REPOSITORY`
 
-`--repo`, request `repo`, or the current directory is not a Git repository. Use an existing directory and an absolute path for MCP configuration.
+No Git repository could be resolved. On an unbound server (`coco mcp`) that means the tool input had no `repo` and none of the client's declared roots contains a Git repository: pass `repo`, open a workspace that is a repository, or start the server with `--repo <path>`. On a bound server it means `--repo` is not a Git repository. Use an existing directory and an absolute path for MCP configuration.
 
 ```bash
 git -C /absolute/path/to/repository rev-parse --show-toplevel
@@ -728,7 +781,7 @@ The requested repository is outside the MCP client's advertised filesystem roots
 
 ### `REPOSITORY_MISMATCH`
 
-The request attempted to use a different repository from the MCP server's bound root. Omit `repo` from MCP tool input or start a second server process for that repository.
+A bound server (`coco mcp --repo ...`) was asked for a different repository from the one it is bound to. Omit `repo` from the tool input, start a second server process for that repository, or run an unbound server (`coco mcp`), which resolves a repository per call.
 
 ### `INVALID_REVISION`
 
