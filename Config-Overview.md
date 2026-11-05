@@ -178,7 +178,7 @@ The `service` object configures the AI provider and model settings:
 | `service.promptCache` | `boolean` | `false` | Enable server-side prompt caching (Anthropic today; OpenAI/Azure cache automatically). Reduces cost on repeated stable prefixes. Silently ignored on unsupported providers. |
 | `service.reasoningEffort` | `"minimal"` \| `"low"` \| `"medium"` \| `"high"` | provider default | Reasoning/thinking effort for providers with graded reasoning (OpenAI, Azure, Gemini, Anthropic). Trades cost/latency for answer quality. Silently ignored on other providers. |
 | `service.authentication` | `object` | - | Authentication config (see below) |
-| `service.requestOptions.timeout` | `number` | - | Request timeout in milliseconds |
+| `service.requestOptions.timeout` | `number` | `120000` (hosted providers), none (Ollama) | Per-call timeout in milliseconds. Applies to every provider, including diff summarization calls. A timed-out summarization call is retried with backoff (1s, 2s, 4s) before it counts as failed. Also settable with `COCO_SERVICE_REQUEST_OPTIONS_TIMEOUT`. |
 | `service.requestOptions.maxRetries` | `number` | - | Maximum request retries |
 | `service.fields` | `object` | - | Provider-specific extra options forwarded to the LangChain client |
 

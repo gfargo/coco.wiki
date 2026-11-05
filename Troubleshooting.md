@@ -476,6 +476,30 @@ curl -I https://api.openai.com
 curl http://localhost:11434/api/version
 ```
 
+### Stuck on "Consolidating Diffs"
+
+**Symptoms:** `coco commit` sits on "Pre-processing large files" or "Consolidating Diffs" for a long time with no output.
+
+**Cause:** A summarization call to the provider is stalled (a dropped connection, an overloaded endpoint, or a very slow model).
+
+**What coco does:** Each summarization call times out after 120 seconds on hosted providers and is retried up to 3 times with backoff. The spinner shows progress as `(done/total)`. Ollama has no default timeout, because large local models can legitimately take minutes per call.
+
+**Solutions:**
+
+```json
+{
+  "service": {
+    "requestOptions": {
+      "timeout": 30000
+    }
+  }
+}
+```
+
+- Lower `timeout` to fail faster on a flaky connection, or raise it for a slow reasoning model.
+- Use `--noDiff` to send only the `git status` file list and skip summarization entirely.
+- Stage fewer files at a time. Summarization only runs when the staged diff exceeds `service.tokenLimit`.
+
 ### "Poor Quality Commit Messages"
 
 **Symptoms:** Generic or unhelpful commit messages
